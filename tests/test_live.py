@@ -63,7 +63,7 @@ class LiveTest(unittest.TestCase):
         chain = FakeChain(NETUID, genesis=weeks.cutoff("2026-10-23").timestamp())
         fake = FakeSec()
 
-        self.assertEqual(live.publish(chain, "owner-hotkey", NETUID, archive_path, sources_path, source=fake), ["2026-10-23"])
+        self.assertEqual(live.publish(chain, "owner-hotkey", NETUID, archive_path, sources_path, "2026-10-16", source=fake), ["2026-10-23"])
         saved = json.loads(archive_path.read_text(encoding="utf-8"))
         body = saved["weeks"]["2026-10-23"]
         self.assertEqual(body["label_sha256"], self.archive["weeks"]["2026-10-23"]["label_sha256"])
@@ -72,7 +72,7 @@ class LiveTest(unittest.TestCase):
         self.assertEqual((m["week"], m["label32"], m["parser"]), ("2026-10-23", body["label_sha256"][:32], labels.parser_version()))
 
         # A second run finds nothing new and downloads nothing.
-        self.assertEqual(live.publish(chain, "owner-hotkey", NETUID, archive_path, sources_path, source=fake), [])
+        self.assertEqual(live.publish(chain, "owner-hotkey", NETUID, archive_path, sources_path, "2026-10-16", source=fake), [])
         self.assertEqual(fake.downloads, 1)
 
     def test_verify_week_reproduces_the_label(self):

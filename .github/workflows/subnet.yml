@@ -1,8 +1,9 @@
 # Runs the testnet subnet on GitHub's free runners: the owner's SEC job, the reference miner and one
 # validator. Testnet keys only (they hold test TAO with no value); they come from repository secrets.
 #
-# Repository variable: NETUID. Secrets: OWNER_COLDKEY, OWNER_COLDKEYPUB, OWNER_HOTKEY, MINER_COLDKEY, MINER_COLDKEYPUB,
-#          MINER_HOTKEY, VALIDATOR_COLDKEY, VALIDATOR_COLDKEYPUB, VALIDATOR_HOTKEY
+# Repository variable: NETUID. Secrets, per role (OWNER, MINER, VALIDATOR): <ROLE>_COLDKEY, <ROLE>_COLDKEYPUB,
+# <ROLE>_HOTKEY (the keyfile contents) and, if that coldkey is encrypted, <ROLE>_COLDKEY_PASSWORD.
+# Commitments are signed by the coldkey (Commitments.set_commitment_to), weights by the hotkey.
 # State (validator record, sealed forecast files) lives on the `ops` branch; new SEC weeks are
 # committed to the default branch.
 name: subnet
@@ -60,15 +61,24 @@ jobs:
           VALIDATOR_COLDKEY: ${{ secrets.VALIDATOR_COLDKEY }}
           VALIDATOR_COLDKEYPUB: ${{ secrets.VALIDATOR_COLDKEYPUB }}
           VALIDATOR_HOTKEY: ${{ secrets.VALIDATOR_HOTKEY }}
+          OWNER_COLDKEY_PASSWORD: ${{ secrets.OWNER_COLDKEY_PASSWORD }}
+          MINER_COLDKEY_PASSWORD: ${{ secrets.MINER_COLDKEY_PASSWORD }}
+          VALIDATOR_COLDKEY_PASSWORD: ${{ secrets.VALIDATOR_COLDKEY_PASSWORD }}
         run: |
           umask 077
           for role in owner miner validator; do
             up=$(echo "$role" | tr a-z A-Z)
-            dir="$HOME/.bittensor/wallets/nowcast-$role"
+            dir="$HOME/.bittensor/wallets/nowcast_$role"
             mkdir -p "$dir/hotkeys"
             printenv "${up}_COLDKEY" > "$dir/coldkey"
             printenv "${up}_COLDKEYPUB" > "$dir/coldkeypub.txt"
             printenv "${up}_HOTKEY" > "$dir/hotkeys/default"
+            pw="$(printenv "${up}_COLDKEY_PASSWORD" || true)"
+            if [ -n "$pw" ]; then
+              # The SDK reads the password from BT_PW_<keyfile path, / and . as _, upper case>.
+              var="BT_PW_$(printf '%s' "$dir/coldkey" | tr '/.' '__' | tr '[:lower:]' '[:upper:]')"
+              echo "$var=$pw" >> "$GITHUB_ENV"
+            fi
           done
 
       - name: Restore ops state
@@ -81,7 +91,7 @@ jobs:
       - name: Publish new SEC weeks (owner)
         if: steps.job.outputs.name == 'publish'
         run: |
-          python -m nowcast publish --netuid "${{ vars.NETUID }}" --wallet nowcast-owner
+          python -m nowcast publish --netuid "${{ vars.NETUID }}" --wallet nowcast_owner
           git config user.name "nowcast-bot"; git config user.email "nowcast-bot@users.noreply.github.com"
           git add data/labels.json data/sources.json
           git diff --cached --quiet || { git commit -m "SEC week published"; git push; }
@@ -89,14 +99,14 @@ jobs:
       - name: Mine (reference model)
         if: steps.job.outputs.name == 'mine'
         run: |
-          python -m nowcast mine --netuid "${{ vars.NETUID }}" --wallet nowcast-miner \
+          python -m nowcast mine --netuid "${{ vars.NETUID }}" --wallet nowcast_miner \
             --files-dir ops/forecasts \
             --url-base "https://raw.githubusercontent.com/${{ github.repository }}/ops/forecasts"
 
       - name: Validate
         if: steps.job.outputs.name == 'validate'
         run: |
-          python -m nowcast validate --netuid "${{ vars.NETUID }}" --wallet nowcast-validator \
+          python -m nowcast validate --netuid "${{ vars.NETUID }}" --wallet nowcast_validator \
             --state ops/validator/state.json --cache ops/validator/files
 
       - name: Save ops state

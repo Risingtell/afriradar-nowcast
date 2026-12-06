@@ -1,0 +1,810 @@
+[
+ {
+  "url": "https://sec.gov.ng/documents/1229/NAV-as-at-3rd-January-2025-1.xlsx",
+  "status": "ok",
+  "sha256": "b54a4877dcafe9a105131691f2703cb83b73d27c0caf8f4fe8d052ba4984033c",
+  "fetched_at": "2026-10-11T12:14:26+00:00",
+  "as_of": "2025-01-03",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1230/NAV-as-at-10th-January-2025.xlsx",
+  "status": "ok",
+  "sha256": "644bd908e50cc3ec3e20b6f2c35bf12f28288ef7b2bd8c0fc21bb31e8f7d190f",
+  "fetched_at": "2026-10-11T12:14:28+00:00",
+  "as_of": "2025-01-10",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1231/NAV-as-at-17th-January-2025.xlsx",
+  "status": "ok",
+  "sha256": "5e0126afb9ed0982dcf08295b34c3bad29222b2960ad14962f26da3fb45f265a",
+  "fetched_at": "2026-10-11T12:14:30+00:00",
+  "as_of": "2025-01-17",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1232/NAV-as-at-24th-January-2025.xlsx",
+  "status": "ok",
+  "sha256": "94b85dbba58736f9d5a20ae10783a93aa5b5f0ad7529eb840b2451cc0027a989",
+  "fetched_at": "2026-10-11T12:14:32+00:00",
+  "as_of": "2025-01-24",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1233/NAV-as-at-31st-January-2025.xlsx",
+  "status": "ok",
+  "sha256": "41a03fc0a9e5b7ee1e3f822a7102d3e1e05cd270a27ce8528450f6ba0929433a",
+  "fetched_at": "2026-10-11T12:14:34+00:00",
+  "as_of": "2025-01-31",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1234/NAV-as-at-7th-February-2025.xlsx",
+  "status": "ok",
+  "sha256": "24378456f427b0f62c2a12c4e568c2b8ce4cb01f4a0e1f0c4239bd39e1f4d5e8",
+  "fetched_at": "2026-10-11T12:14:36+00:00",
+  "as_of": "2025-02-07",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1235/NAV-as-at-14th-February-2025.xlsx",
+  "status": "ok",
+  "sha256": "e98e1f17e24a2a77876f56bf4ade80abc36a9a43bdb5c7b005757b50cd3b32ee",
+  "fetched_at": "2026-10-11T12:14:38+00:00",
+  "as_of": "2025-02-14",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1236/NAV-as-at-21st-February-2025.xlsx",
+  "status": "ok",
+  "sha256": "cbd26aca056769f2b82e56b97f5c5f3e881908f360728fdf6c9e243f8b7aa91e",
+  "fetched_at": "2026-10-11T12:14:40+00:00",
+  "as_of": "2025-02-21",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1237/NAV-as-at-28th-February-2025.xlsx",
+  "status": "ok",
+  "sha256": "94b4347a483efdc4cb567d449975021830546e67138770ae1df9263de46104c0",
+  "fetched_at": "2026-10-11T12:14:41+00:00",
+  "as_of": "2025-02-28",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1238/NAV-as-at-7th-March-2025.xlsx",
+  "status": "ok",
+  "sha256": "0e8f88476664a8d324515b0dfd6547b16f86991c128c7408d32c369cea3319dc",
+  "fetched_at": "2026-10-11T12:14:43+00:00",
+  "as_of": "2025-03-07",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1239/NAV-as-at-14th-March-2025.xlsx",
+  "status": "ok",
+  "sha256": "e502005c95591a83f43043f30efe271678341555cab877e296c13aeed7e4f2eb",
+  "fetched_at": "2026-10-11T12:14:45+00:00",
+  "as_of": "2025-03-14",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1240/NAV-as-at-21st-March-2025.xlsx",
+  "status": "ok",
+  "sha256": "3dbd4d5b0b8a6018525eedfe41bc31393532f47d7dc70480294280c18c58c9de",
+  "fetched_at": "2026-10-11T12:14:47+00:00",
+  "as_of": "2025-03-21",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1241/NAV-as-at-28th-March-2025-3.xlsx",
+  "status": "ok",
+  "sha256": "6a473a5c9a9e1ac2489c0efeeabced492f822289b0cbefc76421121cc285d737",
+  "fetched_at": "2026-10-11T12:14:49+00:00",
+  "as_of": "2025-03-28",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1242/NAV-as-at-4th-April-2025.xlsx",
+  "status": "ok",
+  "sha256": "f94fa350825c8e1997412a26278d78d58f553b4fcffbf00fbe7f83ef041824e8",
+  "fetched_at": "2026-10-11T12:14:51+00:00",
+  "as_of": "2025-04-04",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1243/NAV-as-at-11th-April-2025.xlsx",
+  "status": "ok",
+  "sha256": "e295798512dab85b6c986a2c11741a707e72be5fd0db852c525b1bb1cb34307d",
+  "fetched_at": "2026-10-11T12:14:53+00:00",
+  "as_of": "2025-04-11",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1244/NAV-as-at-17th-April-2025.xlsx",
+  "status": "ok",
+  "sha256": "ec16e9785ff358d201d096e0b2f9cab15a36b6a907a776adca0b2e54ce88e95f",
+  "fetched_at": "2026-10-11T12:14:55+00:00",
+  "as_of": "2025-04-17",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1245/NAV-as-at-25th-April-2025.xlsx",
+  "status": "ok",
+  "sha256": "288d81e7c7f0d0d0a726a5bc0c724d55e5088a75015ba62ccafea917afc7eae6",
+  "fetched_at": "2026-10-11T12:14:57+00:00",
+  "as_of": "2025-04-25",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1246/NAV-as-at-2nd-May-2025.xlsx",
+  "status": "ok",
+  "sha256": "85089b6c7ecfc86522ea3e2ed5c4d4b2811db4c8c4e13aa4963637153066a23e",
+  "fetched_at": "2026-10-11T12:14:59+00:00",
+  "as_of": "2025-05-02",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1247/NAV-as-at-9th-May-2025.xlsx",
+  "status": "ok",
+  "sha256": "12c5137109f4b67b561dcea822ab8f99f68989e75076b17f29e51abf664887c2",
+  "fetched_at": "2026-10-11T12:15:01+00:00",
+  "as_of": "2025-05-09",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1248/NAV-as-at-16th-May-2025.xlsx",
+  "status": "ok",
+  "sha256": "42ded75a688210f7af5d2ccdb1a830fedfea657dfcc1e69334c753a95f1fd059",
+  "fetched_at": "2026-10-11T12:15:03+00:00",
+  "as_of": "2025-05-16",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1358/NAV-as-at-23rd-May-2025.xlsx",
+  "status": "ok",
+  "sha256": "6adac4c23ecb0a1814a31afacea5b736d1725c20d95fb9aa8f56c238266d312a",
+  "fetched_at": "2026-10-11T12:15:05+00:00",
+  "as_of": "2025-05-23",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1359/NAV-as-at-30th-May-2025.xlsx",
+  "status": "ok",
+  "sha256": "96149b33b668d97d79387e3d8d27a7e7c4d22dc4f46bf8d823f500f283c5fdf6",
+  "fetched_at": "2026-10-11T12:15:07+00:00",
+  "as_of": "2025-05-30",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1360/NAV-as-at-5th-June-2025.xlsx",
+  "status": "ok",
+  "sha256": "9bb2c855bb03c3149ef0e402b039d4093aabe38c18996698acc88bf3355eaf80",
+  "fetched_at": "2026-10-11T12:15:09+00:00",
+  "as_of": "2025-06-05",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1361/NAV-as-at-13th-June-2025.xlsx",
+  "status": "ok",
+  "sha256": "1880184fc247f759cdd5992fcba545abe45cb5609cf902eb9991ff142475dce9",
+  "fetched_at": "2026-10-11T12:15:11+00:00",
+  "as_of": "2025-06-13",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1362/NAV-as-at-20th-June-2025.xlsx",
+  "status": "ok",
+  "sha256": "48345235889c635f012abf21a1d1a78c4327d29a59e846f75ca6424755984e91",
+  "fetched_at": "2026-10-11T12:15:13+00:00",
+  "as_of": "2025-06-20",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1363/NAV-as-at-27th-June-2025.xlsx",
+  "status": "ok",
+  "sha256": "316aff1c33b2c050ee2818a33cb26f232e58e87ee0390738c3cee57ebdc7ba65",
+  "fetched_at": "2026-10-11T12:15:15+00:00",
+  "as_of": "2025-06-27",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1364/NAV-as-at-4th-July-2025.xlsx",
+  "status": "ok",
+  "sha256": "617801193aec109b56f4e9453bcc0dfaa0bc6c5072b934257a860c178a498005",
+  "fetched_at": "2026-10-11T12:15:17+00:00",
+  "as_of": "2025-07-04",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1365/NAV-as-at-11th-July-2025.xlsx",
+  "status": "ok",
+  "sha256": "6f11b5fe9180f1d24ae5e3837ddf2a5373307fcc9fd615d47d1912addd34a1ab",
+  "fetched_at": "2026-10-11T12:15:19+00:00",
+  "as_of": "2025-07-11",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1366/NAV-as-at-18th-July-2025.xlsx",
+  "status": "ok",
+  "sha256": "96741882aad7506df88c0827dfdf64c9c17c2575252f906b67c1a4d63b8f2557",
+  "fetched_at": "2026-10-11T12:15:21+00:00",
+  "as_of": "2025-07-18",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1367/NAV-as-at-25th-July-2025.xlsx",
+  "status": "ok",
+  "sha256": "851dee4ab8a357367b98cfb97a2a22b4413fdc88dbf4309e3c6f7f1b654d8e48",
+  "fetched_at": "2026-10-11T12:15:23+00:00",
+  "as_of": "2025-07-25",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1368/NAV-as-at-1st-August-2025.xlsx",
+  "status": "ok",
+  "sha256": "96a11fe8d8c7b65d56ea9b6f4d89d94f37f1c84ca16df649424e517f2274181c",
+  "fetched_at": "2026-10-11T12:15:25+00:00",
+  "as_of": "2025-08-01",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1369/NAV-as-at-8th-August-2025.xlsx",
+  "status": "ok",
+  "sha256": "686452b677606294b47eabe67bf83cec1ad936be7f638c56cc5ea57d3c0acc5a",
+  "fetched_at": "2026-10-11T12:15:26+00:00",
+  "as_of": "2025-08-08",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1370/NAV-as-at-15th-August-2025.xlsx",
+  "status": "ok",
+  "sha256": "8cf4af939fa1f4b81a8d2c0f2775d0cb698a5f87eb52c55f4beded9b8914243d",
+  "fetched_at": "2026-10-11T12:15:28+00:00",
+  "as_of": "2025-08-15",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1371/NAV-as-at-22nd-August-2025.xlsx",
+  "status": "ok",
+  "sha256": "f6a3318518c34c030caa9e666ea6b74c258d9c5042169fc28f24f11b4b5639b5",
+  "fetched_at": "2026-10-11T12:15:30+00:00",
+  "as_of": "2025-08-22",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1372/NAV-as-at-29th-August-2025.xlsx",
+  "status": "ok",
+  "sha256": "72125381696e2bf5a876bcb4b24fa0842b857f65a10d6acff8720b13ba3182f6",
+  "fetched_at": "2026-10-11T12:15:32+00:00",
+  "as_of": "2025-08-29",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1373/NAV-as-at-4th-September-2025.xlsx",
+  "status": "ok",
+  "sha256": "2066f626ee4afaed2f2cce51eb1eb862e51dab679cf1270ff0e7fe39efbf2a2e",
+  "fetched_at": "2026-10-11T12:15:34+00:00",
+  "as_of": "2025-09-04",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1374/NAV-as-at-12th-September-2025.xlsx",
+  "status": "ok",
+  "sha256": "ff85e27926b77148c2b3fd87d8dae7ab769ef7fa1e74001bac8e5f825a4f1180",
+  "fetched_at": "2026-10-11T12:15:36+00:00",
+  "as_of": "2025-09-12",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1375/NAV-as-at-19th-September-2025.xlsx",
+  "status": "ok",
+  "sha256": "70954c9b385a0bbcf6b7b53c9350db24a98cdb40ce79fd36560f9ff6f51e1c55",
+  "fetched_at": "2026-10-11T12:15:38+00:00",
+  "as_of": "2025-09-19",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1376/NAV-as-at-26th-September-2025.xlsx",
+  "status": "ok",
+  "sha256": "cabf5dd9b0b7c2e1e7a582424ccb28700cb929c2169d94e653bc7419a386096e",
+  "fetched_at": "2026-10-11T12:15:40+00:00",
+  "as_of": "2025-09-26",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1377/NAV-as-at-3rd-October-2025.xlsx",
+  "status": "ok",
+  "sha256": "808974c646d30360be9007140a8b73f71f80c23a760a711a2276c616df51ee6c",
+  "fetched_at": "2026-10-11T12:15:42+00:00",
+  "as_of": "2025-10-03",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1378/NAV-as-at-10th-October-2025.xlsx",
+  "status": "ok",
+  "sha256": "bb7fc6d2814f49e3635828dd9f919612616a07ccd5ad32f4f876584339a161a4",
+  "fetched_at": "2026-10-11T12:15:44+00:00",
+  "as_of": "2025-10-10",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1379/NAV-as-at-17th-October-2025.xlsx",
+  "status": "ok",
+  "sha256": "a2a9fde481716efdef08b44a9a8d5372840c3c1fde5a3d512f19dd4effbdbfaa",
+  "fetched_at": "2026-10-11T12:15:46+00:00",
+  "as_of": "2025-10-17",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1381/NAV-as-at-24th-October-2025.xlsx",
+  "status": "ok",
+  "sha256": "0f5689f0a5f1e90696dd2889f7294c5a40468ab3619ec55c7bb16f7638164787",
+  "fetched_at": "2026-10-11T12:15:48+00:00",
+  "as_of": "2025-10-24",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1388/NAV-as-at-7th-November-2025_jVFOpwI.xlsx",
+  "status": "ok",
+  "sha256": "b9bb88a960c739b37f81fcc8b83e7663e3f9648d21f629270b36b763e7df5d3c",
+  "fetched_at": "2026-10-11T12:15:50+00:00",
+  "as_of": "2025-11-07",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1389/NAV-as-at-14th-November-2025.xlsx",
+  "status": "ok",
+  "sha256": "095d015780234cbad1b5eff82c7f52194d6e188fede9b5c13bef8f3be01bc964",
+  "fetched_at": "2026-10-11T12:15:52+00:00",
+  "as_of": "2025-11-14",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1422/NAV-as-at-21st-November-2025.xlsx",
+  "status": "ok",
+  "sha256": "07cfffdb12f5535c28fd12d04d752e4560700df033a6c6d0264324707cc6e90d",
+  "fetched_at": "2026-10-11T12:15:54+00:00",
+  "as_of": "2025-11-21",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1423/NAV-as-at-28th-November-2025.xlsx",
+  "status": "ok",
+  "sha256": "41076ffea6d51dda0d49cf34789a4d3dfd8465d9d823ba80a4210ec2455f0731",
+  "fetched_at": "2026-10-11T12:15:56+00:00",
+  "as_of": "2025-11-28",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1428/NAV-as-at-5th-December-2025.xlsx",
+  "status": "ok",
+  "sha256": "41ea618134a0958b372dcfa8d3abab12f55c8c3eb67494d256b3f0361e4f2ad9",
+  "fetched_at": "2026-10-11T12:15:58+00:00",
+  "as_of": "2025-12-05",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1429/NAV-as-at-12th-December-2025.xlsx",
+  "status": "ok",
+  "sha256": "a99f94730e152e22b1c1faf27f2061a98c1893f42deb6ce94c2dc96d515c937c",
+  "fetched_at": "2026-10-11T12:15:59+00:00",
+  "as_of": "2025-12-12",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1430/NAV-as-at-19th-December-2025.xlsx",
+  "status": "ok",
+  "sha256": "927d942690de75c28e810c571ff43039c13a2b765063b89f660bc38a3698b97f",
+  "fetched_at": "2026-10-11T12:16:01+00:00",
+  "as_of": "2025-12-19",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1431/NAV-as-at-24th-December-2025.xlsx",
+  "status": "ok",
+  "sha256": "9e65011cfe9803fb22a5e25688735358758cc221dfd330caad6a8459209cf098",
+  "fetched_at": "2026-10-11T12:16:03+00:00",
+  "as_of": "2025-12-24",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1461/Net_Asset_Value_and_Unit_Price_as_at_2nd_January_2026.xlsx",
+  "status": "ok",
+  "sha256": "5f770c223abdc0571d9cbe27adeddc8c7ab3393536ac61b93dc9141c3ac2cd0c",
+  "fetched_at": "2026-10-11T12:16:12+00:00",
+  "as_of": "2026-01-02",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1462/Net_Asset_Value_and_Unit_Price_as_at_9th_January_2026.xlsx",
+  "status": "ok",
+  "sha256": "22b2421ab1d344c2e79243ab099a502c8b7e7986b9a4b93ebf878a90e7d6987a",
+  "fetched_at": "2026-10-11T12:16:14+00:00",
+  "as_of": "2026-01-09",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1463/Net_Asset_Value_and_Unit_Price_as_at_16th_January_2026.xlsx",
+  "status": "ok",
+  "sha256": "85ab12bc17f6652420c0df106ee40505c96ec7cfbaf0c42d82bfcdbde7f10931",
+  "fetched_at": "2026-10-11T12:16:16+00:00",
+  "as_of": "2026-01-16",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1464/Net_Asset_Value_and_Unit_Price_as_at_23rd_January_2026.xlsx",
+  "status": "ok",
+  "sha256": "4fca037a90a033c7a4e2e677d93771602ccf7ec1b63dd63a875e46a243ee8ab4",
+  "fetched_at": "2026-10-11T12:16:18+00:00",
+  "as_of": "2026-01-23",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1465/Net_Asset_Value_and_Unit_Price_as_at_30th_January_2026.xlsx",
+  "status": "ok",
+  "sha256": "434db08a798b16a9cf2f9211e86ed9de43b8abfd788556545b1b722b9bfcf958",
+  "fetched_at": "2026-10-11T12:16:20+00:00",
+  "as_of": "2026-01-30",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1466/Net_Asset_Value_and_Unit_Price_as_at_6th_February_2026.xlsx",
+  "status": "ok",
+  "sha256": "8f35591fea53219019493d2bba61eec9a25c6f36ef7534b3ddc0ae5dcc6a8a93",
+  "fetched_at": "2026-10-11T12:16:22+00:00",
+  "as_of": "2026-02-06",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1467/Net_Asset_Value_and_Unit_Price_as_at_13th_February_2026.xlsx",
+  "status": "ok",
+  "sha256": "f2368f2717454471efb9116af7964b26fe411cd0d596837c195e93a4aacedfce",
+  "fetched_at": "2026-10-11T12:16:24+00:00",
+  "as_of": "2026-02-13",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1468/Net_Asset_Value_and_Unit_Price_as_at_20th_February_2026.xlsx",
+  "status": "ok",
+  "sha256": "61b82e39193fc93e04406f46ee7d37ec7d59829866de5a498e4bb80bec9e40d9",
+  "fetched_at": "2026-10-11T12:16:26+00:00",
+  "as_of": "2026-02-20",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1469/Net_Asset_Value_and_Unit_Price_as_at_27th_February_2026.xlsx",
+  "status": "ok",
+  "sha256": "e6f05ae6ed55f8a47ccf82f07d99bce75953b426c2aeb8b0fb5ea2dcb3ed85e3",
+  "fetched_at": "2026-10-11T12:16:28+00:00",
+  "as_of": "2026-02-27",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1470/Net_Asset_Value_and_Unit_Price_as_at_6th_March_2026.xlsx",
+  "status": "ok",
+  "sha256": "f2ee76a989de60608fd7bb2cbad1babb124780f2d617158752f8a8c216fac791",
+  "fetched_at": "2026-10-11T12:16:30+00:00",
+  "as_of": "2026-03-06",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1471/Net_Asset_Value_and_Unit_Price_as_at_13th_March_2026.xlsx",
+  "status": "ok",
+  "sha256": "b1f9a5cdf5ae12d9c2b8c9e22d40e54ed604f16e9db3e8127ab2af4a7eb163eb",
+  "fetched_at": "2026-10-11T12:16:32+00:00",
+  "as_of": "2026-03-13",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1472/Net_Asset_Value_and_Unit_Price_as_at_18th_March_2026.xlsx",
+  "status": "ok",
+  "sha256": "d402c31382210aa8fa351d2754d917396b10b5ef54a0caf4dd45c0c377fcd1da",
+  "fetched_at": "2026-10-11T12:16:34+00:00",
+  "as_of": "2026-03-18",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1473/Net_Asset_Value_and_Unit_Price_as_at_27th_March_2026.xlsx",
+  "status": "ok",
+  "sha256": "27cd6c6d7ed84616df44f9cfd92ad5972439ff0b14987bd358ec37e8670e4a47",
+  "fetched_at": "2026-10-11T12:16:36+00:00",
+  "as_of": "2026-03-27",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1452/Net_Asset_Value_and_Unit_Price_as_at_2nd_April_2026.xlsx",
+  "status": "ok",
+  "sha256": "15f9406f0a8b77f101bef722e447be3a4af62450a3abe099a962edc12838c94a",
+  "fetched_at": "2026-10-11T12:16:06+00:00",
+  "as_of": "2026-04-02",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1459/Net_Asset_Value_and_Unit_Price_as_at_10th_April_2026.xlsx",
+  "status": "ok",
+  "sha256": "b6fe2ee5dad949c052d1e00481ace3268e32c1e6b7819da309a339c1159a8a82",
+  "fetched_at": "2026-10-11T12:16:08+00:00",
+  "as_of": "2026-04-10",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1460/Net_Asset_Value_and_Unit_Price_as_at_17th_April_2026.xlsx",
+  "status": "ok",
+  "sha256": "09c5e7b26a8cd10abea13c9d967e569e7eb7969a54795e678529be4f0b319252",
+  "fetched_at": "2026-10-11T12:16:10+00:00",
+  "as_of": "2026-04-17",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1474/Net_Asset_Value_and_Unit_Price_as_at_24th_April_2026.xlsx",
+  "status": "ok",
+  "sha256": "261b65d8b0c1ee77f6a55530a9ce3d8b4194954318a4f063c08fe1acadd9abc5",
+  "fetched_at": "2026-10-11T12:16:37+00:00",
+  "as_of": "2026-04-24",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1479/Net_Asset_Value_and_Unit_Price_as_at_30th_April_2026.xlsx",
+  "status": "ok",
+  "sha256": "e4f8107c66dc8ae551bdc5addae1ea013c5f0e97bf71c50069fef23675171145",
+  "fetched_at": "2026-10-11T12:16:39+00:00",
+  "as_of": "2026-04-30",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1480/Net_Asset_Value_and_Unit_Price_as_at_8th_May_2026.xlsx",
+  "status": "ok",
+  "sha256": "3bcffeca5e6341e4b940a324bc4e612f99cf22677a64f1dd9985dfc11d771c70",
+  "fetched_at": "2026-10-11T12:16:42+00:00",
+  "as_of": "2026-05-08",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1481/Net_Asset_Value_and_Unit_Price_as_at_15th_May_2026.xlsx",
+  "status": "ok",
+  "sha256": "54978e8cfdf7a825f0ade973e8158a2378981c3a0c33ca0665ff6d40f782c536",
+  "fetched_at": "2026-10-11T12:16:43+00:00",
+  "as_of": "2026-05-15",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1482/Net_Asset_Value_and_Unit_Price_as_at_22nd_May_2026.xlsx",
+  "status": "ok",
+  "sha256": "6706fce31e5bd04cd6c6d57c856afddf0bb96bb21bacd1114b6bc83a2407d6ea",
+  "fetched_at": "2026-10-11T12:16:45+00:00",
+  "as_of": "2026-05-22",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1483/Net_Asset_Value_and_Unit_Price_as_at_29th_May_2026.xlsx",
+  "status": "ok",
+  "sha256": "49a4c1e911b9cb28b9761bf155e64d6f7b0691ff27b76f0ad921ca72cb8f5167",
+  "fetched_at": "2026-10-11T12:16:47+00:00",
+  "as_of": "2026-05-29",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1484/Net_Asset_Value_and_Unit_Price_as_at_5th_June_2026.xlsx",
+  "status": "ok",
+  "sha256": "d8284aad475f9e81bc52e62c7d23be689219b08a869fc8c4e1f70425db212718",
+  "fetched_at": "2026-10-11T12:16:49+00:00",
+  "as_of": "2026-06-05",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1494/Net_Asset_Value_and_Unit_Price_as_at_11th_June_2026.xlsx",
+  "status": "ok",
+  "sha256": "34639db323872cd52089cc4878a2f67b57272b7500955b73036c99f046c97a59",
+  "fetched_at": "2026-10-11T12:16:55+00:00",
+  "as_of": "2026-06-11",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1488/Net_Asset_Value_and_Unit_Price_as_at_19th_June_2026.xlsx",
+  "status": "ok",
+  "sha256": "11c2a7439ec2c3bb8c59746f84460b238cb1cc6a2b85ab54ba226f3807d86764",
+  "fetched_at": "2026-10-11T12:16:51+00:00",
+  "as_of": "2026-06-19",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1491/Net_Asset_Value_and_Unit_Price_as_at_26th_June_2026.xlsx",
+  "status": "ok",
+  "sha256": "ba1bbbd3b538160d649e3c158b78f187d8139d2940fcb1b37fe6af8ce9c2bf66",
+  "fetched_at": "2026-10-11T12:16:53+00:00",
+  "as_of": "2026-06-26",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1498/Net_Asset_Value_and_Unit_Price_as_at_3rd_July_2026.xlsx",
+  "status": "ok",
+  "sha256": "a7f29f269f78a555799dbba376118f13a225ed3141ed7ed6a487135f8618882f",
+  "fetched_at": "2026-10-11T12:16:57+00:00",
+  "as_of": "2026-07-03",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1499/Net_Asset_Value_and_Unit_Price_as_at_10th_July_2026.xlsx",
+  "status": "ok",
+  "sha256": "f0b3862a839d1590cd970624ecd45d3cfbb0ca8f18ba99abb1b881997d00e0d4",
+  "fetched_at": "2026-10-11T12:16:59+00:00",
+  "as_of": "2026-07-10",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1500/Net_Asset_Value_and_Unit_Price_as_at_17th_July_2026.xlsx",
+  "status": "ok",
+  "sha256": "d8d2ba61dfa152158e71b277d438f899b487fa9459e82861746a65853e290776",
+  "fetched_at": "2026-10-11T12:17:01+00:00",
+  "as_of": "2026-07-17",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1501/Net_Asset_Value_and_Unit_Price_as_at_24th_July_2026.xlsx",
+  "status": "ok",
+  "sha256": "ec1f57c27541ddbec86dfa9704795dcef55b4de1d01889b436295d6873cfb37b",
+  "fetched_at": "2026-10-11T12:17:03+00:00",
+  "as_of": "2026-07-24",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1515/Net_Asset_Value_and_Unit_Price_as_at_31st_July_2026.xlsx",
+  "status": "ok",
+  "sha256": "eede4fd6f8574ce9bbee142c642e53ef8bb3a01c137a8f41afea16cb5a288cd9",
+  "fetched_at": "2026-10-11T12:17:05+00:00",
+  "as_of": "2026-07-31",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1516/Net_Asset_Value_and_Unit_Price_as_at_7th_August_2026.xlsx",
+  "status": "ok",
+  "sha256": "9fb21ffdf2b5ec2e918274d0a8ed3942fc98f05130222eca56b822ad6efa031a",
+  "fetched_at": "2026-10-11T12:17:07+00:00",
+  "as_of": "2026-08-07",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1521/Net_Asset_Value_and_Unit_Price_as_at_14th_August_2026.xlsx",
+  "status": "ok",
+  "sha256": "034a10763e79c53c45c798add5423c708e3aa9b5750daa95010d4de016b54062",
+  "fetched_at": "2026-10-11T12:17:17+00:00",
+  "as_of": "2026-08-14",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1517/Net_Asset_Value_and_Unit_Price_as_at_21st_August_2026.xlsx",
+  "status": "ok",
+  "sha256": "23186ba5a2258954738979ec0ccf8eda9a97698cc18aa6dac6a7c6ff3ed33a68",
+  "fetched_at": "2026-10-11T12:17:09+00:00",
+  "as_of": "2026-08-21",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1518/Net_Asset_Value_and_Unit_Price_as_at_28th_August_2026.xlsx",
+  "status": "ok",
+  "sha256": "beb19030a1d180ccfbaa76d26dce2c83f94b0df62f1a5041ca00683f6a38cf5d",
+  "fetched_at": "2026-10-11T12:17:11+00:00",
+  "as_of": "2026-08-28",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1519/Net_Asset_Value_and_Unit_Price_as_at_4th_September_2026.xlsx",
+  "status": "ok",
+  "sha256": "3660052f494f4e6ccb51169f9d598497ce95c7476952b5fa3617b9450ef5945f",
+  "fetched_at": "2026-10-11T12:17:13+00:00",
+  "as_of": "2026-09-04",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1520/Net_Asset_Value_and_Unit_Price_as_at_11th_September_2026.xlsx",
+  "status": "ok",
+  "sha256": "983b97ad965fbf1b8d3676eaad166604d6becf866a4624c1e367c975931cf788",
+  "fetched_at": "2026-10-11T12:17:15+00:00",
+  "as_of": "2026-09-11",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1529/Net_Asset_Value_and_Unit_Price_as_at_18th_September_2026.xlsx",
+  "status": "ok",
+  "sha256": "c6706ed24ed3acd4d3bce8a467d00a540c1061c4fe2ca4591f84a54dffe6ffd5",
+  "fetched_at": "2026-10-11T12:17:19+00:00",
+  "as_of": "2026-09-18",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1530/Net_Asset_Value_and_Unit_Price_as_at_25th_September_2026.XLSX",
+  "status": "ok",
+  "sha256": "1b92153de0e2abff28cad09b311ee8cf64a647db9e2316c13fa0b51f4b367d47",
+  "fetched_at": "2026-10-11T12:17:21+00:00",
+  "as_of": "2026-09-25",
+  "superseded": true
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1533/Net_Asset_Value_and_Unit_Price_as_at_25th_September_2026.XLSX",
+  "status": "ok",
+  "sha256": "b64ceb57703d5db6685f429f74973a4a7f2d282695500f787caafd631ef06179",
+  "fetched_at": "2026-10-15T12:39:55+00:00",
+  "as_of": "2026-09-25",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1532/Net_Asset_Value_and_Unit_Price_as_at_2nd_October_2026.xlsx",
+  "status": "ok",
+  "sha256": "f74efb9f393160c448d18fad3c600a58a1de52059d6b4c10ddf1f9ccd001eae3",
+  "fetched_at": "2026-10-12T16:44:27+00:00",
+  "as_of": "2026-10-02",
+  "superseded": true
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1534/Net_Asset_Value_and_Unit_Price_as_at_2nd_October_2026.xlsx",
+  "status": "ok",
+  "sha256": "44976e75dc64831542c1db3cb336c7a2ede0dbe18fd2dda6e68f1bff9915d5b4",
+  "fetched_at": "2026-10-15T12:39:57+00:00",
+  "as_of": "2026-10-02",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1536/Net_Asset_Value_and_Unit_Price_as_at_9th_October_2026.xlsx",
+  "status": "ok",
+  "sha256": "9ef1959a4d908249b64c5b37c1091346e7812791f624c9959594af06ef1bcd61",
+  "fetched_at": "2026-10-19T14:41:25+00:00",
+  "as_of": "2026-10-09",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1537/Net_Asset_Value_and_Unit_Price_as_at_16th_October_2026.xlsx",
+  "status": "ok",
+  "sha256": "5bc55be0f8767cccf779965ec94140ce59776c37a3dc1527498e04c56c44965f",
+  "fetched_at": "2026-10-27T13:13:04+00:00",
+  "as_of": "2026-10-16",
+  "superseded": true
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1539/Net_Asset_Value_and_Unit_Price_as_at_16th_October_2026.xlsx",
+  "status": "ok",
+  "sha256": "010c6b2ec9f3c176cbefcff1ec6355278c91c0d6ed25ac9ed3a7ebb9fb28da49",
+  "fetched_at": "2026-10-29T14:20:20+00:00",
+  "as_of": "2026-10-16",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1540/Net_Asset_Value_and_Unit_Price_as_at_23rd_October_2026.XLSX",
+  "status": "ok",
+  "sha256": "2b3d81cc1ff572fc0eb5af7864775c02fb1ed1010d91fa2e0ad344ada790b29c",
+  "fetched_at": "2026-11-02T17:04:42+00:00",
+  "as_of": "2026-10-23",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1541/Net_Asset_Value_and_Unit_Price_as_at_30th_October_2026.XLSX",
+  "status": "ok",
+  "sha256": "9539e148328443b51a17a64544e975f7be870a85b886e4360de0e757cec8a0c2",
+  "fetched_at": "2026-11-11T23:19:14+00:00",
+  "as_of": "2026-10-30",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1543/Net_Asset_Value_and_Unit_Price_as_at_6th_November_2026.XLSX",
+  "status": "ok",
+  "sha256": "9a5657eb511f5f17251f6965382e19822fd39a6be41ae3c3fd8bc9bd4ed6ac83",
+  "fetched_at": "2026-11-16T17:02:12+00:00",
+  "as_of": "2026-11-06",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1544/Net_Asset_Value_and_Unit_Price_as_at_13th_November_2026.XLSX",
+  "status": "ok",
+  "sha256": "3d94b66e101822a4e9df18d6d21bdf8c29cd3f0476b33b6470acb8b5753434d5",
+  "fetched_at": "2026-11-23T00:54:34+00:00",
+  "as_of": "2026-11-13",
+  "superseded": false
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1547/Net_Asset_Value_and_Unit_Price_as_at_20th_November_2026.XLSX",
+  "status": "ok",
+  "sha256": "356bd34ad9ad09dc73feb62f2d221fbdd9616b80e38b6f1c9d5a43f69e3ccd73",
+  "fetched_at": "2026-11-30T20:15:31+00:00",
+  "as_of": "2026-11-20",
+  "superseded": false
+ }
+]

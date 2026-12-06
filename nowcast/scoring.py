@@ -26,11 +26,15 @@ def skill(baseline_error: float, miner_error: float, floor: float) -> float:
 
 
 def size_error(predicted: float, truth: float) -> float:
-    return abs(math.log(predicted / truth))
+    if not (predicted > 0 and truth > 0 and math.isfinite(predicted) and math.isfinite(truth)):
+        return math.inf  # skill clips to -1
+    ratio = predicted / truth
+    return abs(math.log(ratio)) if ratio > 0 and math.isfinite(ratio) else math.inf
 
 
 def yield_error(predicted: float, truth: float) -> float:
-    return abs(predicted - truth)
+    error = abs(predicted - truth)
+    return error if math.isfinite(error) else math.inf
 
 
 @dataclass

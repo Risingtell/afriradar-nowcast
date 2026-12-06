@@ -8,18 +8,24 @@ Each step is safe to repeat, so a validator can run from a scheduler every few h
 
 `labels` answers two questions: the label for a week once SEC has published it, and which weeks were
 published before a given moment (that fixes each week's baseline).
+
+Nothing a miner sends can stop a run: every miner's commitment, file and forecast is handled on its
+own, and a failure there only sets that miner's status. A file that cannot be fetched is retried for
+a day; a file that does not open or parse is final, since the CID fixes its content.
 """
 from __future__ import annotations
 
 import json
+import math
 import time
 from pathlib import Path
 
 from . import forecast as forecast_file
 from . import scoring, seal, store, weeks
 
-LOOKBACK_WEEKS = 3          # the commitment ring holds four weeks; read within three
-REVEAL_GRACE_SECONDS = 120  # the chain reveals a timelocked record within a block or two of its round
+LOOKBACK_WEEKS = 3               # the commitment ring holds four weeks; read within three
+RETRY_SECONDS = 24 * 3600        # keep looking for a key or a file this long after the cutoff
+FETCH_BUDGET_SECONDS = 600       # network fetching per run; the rest waits for the next run
 SCORE_LOOKBACK_WEEKS = 8
 
 
@@ -52,6 +58,7 @@ class Validator:
         self.cache = store.DirStore(cache_dir)
         self.labels = labels
         self.state = self._load()
+        self._fetch_end = math.inf
 
     # state
     def _load(self) -> dict:
@@ -72,6 +79,11 @@ class Validator:
         return [n for n in self.chain.metagraph(self.netuid) if n.hotkey not in (owner, self.hotkey)]
 
     def _fetch(self, entry: dict) -> bytes:
+        kept = self.cache.has(entry["cid"])
+        if kept is not None:
+            return kept
+        if time.monotonic() > self._fetch_end:
+            raise store.FetchError("fetch budget for this run used up")
         return store.fetch(entry["cid"], entry["url"], self.cache, allow_file=self.allow_file_urls)
 
     # 1. collect during the window: record each on-time file commitment and keep a copy of the file
@@ -80,11 +92,11 @@ class Validator:
         entries = self.state["entries"].setdefault(week, {})
         for n in self.miners():
             ch = self.chain.read_channel(self.netuid, n.hotkey, seal.file_channel(week))
-            if ch.data is None or ch.block is None:
+            if not isinstance(ch.data, str) or ch.block is None:
                 continue
             try:
                 parsed = seal.parse_file_commitment(ch.data)
-            except seal.SealError:
+            except Exception:
                 continue
             if parsed["week"] != week:
                 continue
@@ -93,8 +105,7 @@ class Validator:
             if entry and entry["cid"] == parsed["cid"]:
                 pass
             elif entry and entry["status"] != "late" and not on_time:
-                # A late re-commit cannot replace an on-time file; it is ignored.
-                continue
+                continue  # a late re-commit cannot replace an on-time file
             else:
                 entry = {"cid": parsed["cid"], "url": parsed["url"], "block": ch.block, "status": "pending" if on_time else "late"}
                 entries[n.hotkey] = entry
@@ -102,20 +113,19 @@ class Validator:
             if first is None or week < first:
                 self.state["first"][n.hotkey] = week
             if entry["status"] == "pending":
-                try:
-                    self._fetch(entry)
-                except seal.SealError:
-                    pass  # tried again when opening
                 kc = self.chain.read_channel(self.netuid, n.hotkey, seal.key_channel(week))
                 if kc.reveal_round is not None:
                     entry["reveal_round"] = kc.reveal_round
+                try:
+                    self._fetch(entry)
+                except Exception:
+                    pass  # tried again when opening
 
     # 2. open after the reveal round: the chain has decrypted every file key
     def open(self, week: str, now: float, baseline: dict | None = None) -> None:
-        first = weeks.reveal_round(week)
-        reveal_by = weeks.round_time(first + weeks.REVEAL_TOLERANCE_ROUNDS) + REVEAL_GRACE_SECONDS
-        if now < weeks.round_time(first):
+        if now < weeks.round_time(weeks.reveal_round(week)):
             return
+        give_up = now > weeks.cutoff(week).timestamp() + RETRY_SECONDS
         for hotkey, entry in self.state["entries"].get(week, {}).items():
             if entry["status"] != "pending":
                 continue
@@ -124,23 +134,18 @@ class Validator:
                 entry["status"] = "wrong reveal round"
                 continue
             kc = self.chain.read_channel(self.netuid, hotkey, seal.key_channel(week))
-            key = None
-            for block, text in kc.revealed:
-                try:
-                    parsed = seal.parse_key_commitment(text)
-                except seal.SealError:
-                    continue
-                if parsed["week"] == week and parsed["cid"] == entry["cid"]:
-                    if self.chain.block_time(block) <= reveal_by:
-                        key = parsed["key"]
-                    else:
-                        entry["status"] = "revealed too late"
+            key = _revealed_key(kc.revealed, week, entry["cid"])
             if key is None:
-                if entry["status"] == "pending" and now > reveal_by:
+                if give_up:
                     entry["status"] = "no key"
                 continue
             try:
                 blob = self._fetch(entry)
+            except store.FetchError:
+                if give_up:
+                    entry["status"] = "file not found"
+                continue
+            try:
                 plaintext = seal.open_sealed(blob, key, seal.aad(self.netuid, week, hotkey))
                 targets = forecast_file.parse(plaintext, netuid=self.netuid, week=week, hotkey=hotkey)
             except seal.SealError as exc:
@@ -148,6 +153,9 @@ class Validator:
                 continue
             except forecast_file.ForecastError as exc:
                 entry["status"] = f"bad file: {exc}"
+                continue
+            except Exception as exc:  # anything else the file provokes is final too: its content is fixed
+                entry["status"] = f"bad file: {type(exc).__name__}"
                 continue
             entry["status"] = "ok"
             entry["forecast"] = targets
@@ -177,21 +185,29 @@ class Validator:
             if first > week:
                 continue
             entry = entries.get(hotkey)
-            result = scoring.score_week(entry.get("forecast") if entry and entry["status"] == "ok" else None, baseline, truth, eligible)
+            mine = entry.get("forecast") if entry and entry["status"] == "ok" else None
+            try:
+                result = scoring.score_week(mine, baseline, truth, eligible)
+            except Exception:
+                result = scoring.score_week(None, baseline, truth, eligible)
             if result.score is not None:
                 self.state["scores"].setdefault(hotkey, {})[week] = result.score
         self.state["scored"].append(week)
         return True
 
     # 4. weights
-    def weights(self) -> dict[str, float]:
-        rolling = {h: scoring.rolling([s for _, s in sorted(ws.items())]) for h, ws in self.state["scores"].items() if ws}
-        probation = {h for h, done in self.state["complete"].items() if done and h not in rolling}
+    def weights(self, registered: set[str] | None = None) -> dict[str, float]:
+        """Miner weights. Only `registered` hotkeys share the pools, so a hotkey that left the subnet
+        cannot leave its share to be renormalised onto the others."""
+        keep = (lambda h: h in registered) if registered is not None else (lambda h: True)
+        rolling = {h: scoring.rolling([s for _, s in sorted(ws.items())])
+                   for h, ws in self.state["scores"].items() if ws and keep(h)}
+        probation = {h for h, done in self.state["complete"].items() if done and h not in rolling and keep(h)}
         return scoring.weights(rolling, probation, self.chain.owner_hotkey(self.netuid))
 
     def push_weights(self) -> dict[int, float]:
         by_hotkey = {n.hotkey: n.uid for n in self.chain.metagraph(self.netuid)}
-        w = {by_hotkey[h]: v for h, v in self.weights().items() if h in by_hotkey}
+        w = {by_hotkey[h]: v for h, v in self.weights(set(by_hotkey)).items() if h in by_hotkey}
         total = sum(w.values())
         if total <= 0:
             return {}
@@ -201,24 +217,60 @@ class Validator:
         return dict(zip(uids, values))
 
     def tick(self, now: float | None = None) -> dict:
-        """One scheduled run: collect, open, score and set weights. Returns what it did."""
+        """One scheduled run: collect, open, score and set weights. Returns what it did.
+
+        A failure in one step (a chain read timing out, say) is recorded in report["errors"] and the
+        run goes on; state is saved after every step.
+        """
         now = time.time() if now is None else now
+        self._fetch_end = time.monotonic() + FETCH_BUDGET_SECONDS
         open_week = weeks.current_week(dt_from(now))
-        report = {"collected": [], "scored": []}
+        report = {"collected": [], "scored": [], "errors": []}
         for back in range(0, LOOKBACK_WEEKS + 1):
             week = weeks.shift(open_week, -back)
-            self.collect(week)
-            published = self.labels.published_before(weeks.cutoff(week).timestamp())
-            base_week = weeks.baseline_week(week, published)
-            self.open(week, now, self.labels.label(base_week, now) if base_week else None)
-            report["collected"].append(week)
+            try:
+                self.collect(week)
+                published = self.labels.published_before(weeks.cutoff(week).timestamp())
+                base_week = weeks.baseline_week(week, published)
+                self.open(week, now, self.labels.label(base_week, now) if base_week else None)
+                report["collected"].append(week)
+            except Exception as exc:
+                report["errors"].append(f"collect {week}: {type(exc).__name__}: {exc}")
+            self.save()
         for back in range(0, SCORE_LOOKBACK_WEEKS + 1):
             week = weeks.shift(open_week, -back)
-            if self.score(week, now):
-                report["scored"].append(week)
-        report["weights"] = self.push_weights()
+            try:
+                if self.score(week, now):
+                    report["scored"].append(week)
+            except Exception as exc:
+                report["errors"].append(f"score {week}: {type(exc).__name__}: {exc}")
+        self.save()
+        try:
+            report["weights"] = self.push_weights()
+        except Exception as exc:
+            report["errors"].append(f"weights: {type(exc).__name__}: {exc}")
         self.save()
         return report
+
+
+def _revealed_key(revealed: list, week: str, file_cid: str) -> bytes | None:
+    """The file key from the chain's reveal history, matched by week and CID. A reveal anywhere in the
+    retry window counts, so drand or chain lag never costs an honest miner: the file was fixed by the
+    on-time CID, so a late key can only choose between being scored and the -1 for withholding, and
+    -1 is already the floor."""
+    for _, text in revealed or []:
+        if not isinstance(text, str):
+            continue
+        start = text.find("nck1 ")
+        if start < 0:
+            continue
+        try:
+            parsed = seal.parse_key_commitment(text[start:])
+        except Exception:
+            continue
+        if parsed["week"] == week and parsed["cid"] == file_cid:
+            return parsed["key"]
+    return None
 
 
 def complete(targets: dict, baseline: dict) -> bool:

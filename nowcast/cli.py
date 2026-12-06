@@ -18,7 +18,6 @@ from . import dataset, live, miner, seal, store, weeks
 from .validator import Validator
 
 ROOT = Path(__file__).resolve().parent.parent
-LAUNCH_WEEK = "2026-12-11"  # the last archive week; later weeks are dated by their on-chain manifest
 
 
 class UrlStore(store.DirStore):
@@ -41,7 +40,7 @@ def _chain(args):
 def _wallet(args):
     from bittensor.wallet import Wallet
     w = Wallet(name=args.wallet, hotkey=args.hotkey, path=args.wallet_path)
-    return w, w.hotkeypub.ss58_address
+    return w, w.hotkey.ss58_address  # the hotkey file itself; a *pub.txt file is not required
 
 
 def _now() -> float:
@@ -66,14 +65,15 @@ def cmd_validate(args) -> int:
     wallet, hotkey = _wallet(args)
     archive = json.loads(Path(args.labels).read_text(encoding="utf-8"))
     v = Validator(chain, wallet, hotkey, args.netuid, args.state, args.cache, labels=None)
-    print(json.dumps(live.validator_run(v, archive, args.launch_week, _now()), default=str))
-    return 0
+    report = live.validator_run(v, archive, args.launch_week, _now())
+    print(json.dumps(report, default=str))
+    return 1 if report["errors"] else 0  # the scheduled run shows red when a step failed
 
 
 def cmd_publish(args) -> int:
     chain = _chain(args)
     wallet, _ = _wallet(args)
-    print(json.dumps({"published": live.publish(chain, wallet, args.netuid, Path(args.labels), Path(args.sources))}))
+    print(json.dumps({"committed": live.publish(chain, wallet, args.netuid, Path(args.labels), Path(args.sources), args.launch_week)}))
     return 0
 
 
@@ -120,12 +120,13 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--labels", default=str(ROOT / "data" / "labels.json"))
     v.add_argument("--state", default=str(ROOT / "data" / "validator" / "state.json"))
     v.add_argument("--cache", default=str(ROOT / "data" / "validator" / "files"))
-    v.add_argument("--launch-week", default=LAUNCH_WEEK)
+    v.add_argument("--launch-week", default=live.LAUNCH_WEEK)
     v.set_defaults(func=cmd_validate)
 
     o = sub.add_parser("publish"); chain_args(o)
     o.add_argument("--labels", default=str(ROOT / "data" / "labels.json"))
     o.add_argument("--sources", default=str(ROOT / "data" / "sources.json"))
+    o.add_argument("--launch-week", default=live.LAUNCH_WEEK)
     o.set_defaults(func=cmd_publish)
 
     s = sub.add_parser("status"); chain_args(s, wallet=False)

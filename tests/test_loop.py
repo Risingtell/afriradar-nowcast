@@ -87,6 +87,9 @@ class WeeklyLoopTest(unittest.TestCase):
         played = [weeks.shift(FIRST_WEEK, i) for i in range(ROUNDS)]
         for week in played:
             self.play_week(week)
+        last = weeks.cutoff(played[-1]).timestamp() + 25 * 3600  # past the retry window for the last week
+        self.chain.advance_to(last)
+        self.validator().tick(now=last)
 
         v = self.validator()
         entries = v.state["entries"]

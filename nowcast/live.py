@@ -18,6 +18,8 @@ from . import dataset, labels, sec, seal, weeks
 
 MANIFEST_RE = re.compile(r"^ncm1:(\d{4}-\d{2}-\d{2}):([0-9a-f]{32}):([0-9a-f]{16}):([0-9a-f]{32})$")
 ARCHIVE_LAG_WEEKS = 2  # weeks up to the launch week are taken as published two weeks after their cutoff
+LAUNCH_WEEK = "2026-11-20"  # the archive's last week at launch; every later week is dated by its manifest
+FETCH_RETRIES = 5
 
 
 def parse_manifest(text: str) -> dict | None:
@@ -84,37 +86,68 @@ def validator_run(validator, archive: dict, launch_week: str, now: float) -> dic
     return report
 
 
-def publish(chain, signer, netuid: int, archive_path: Path, sources_path: Path, source=sec) -> list[str]:
-    """The owner's job: add new SEC weeks to the archive and commit their manifests. Returns new weeks."""
+def publish(chain, signer, netuid: int, archive_path: Path, sources_path: Path, launch_week: str = LAUNCH_WEEK,
+            source=sec) -> list[str]:
+    """The owner's job: add new SEC weeks to the archive, then make sure each recent week's manifest
+    is on chain. Returns the weeks whose manifest it committed.
+
+    Each report is handled on its own: a download that fails is retried on later runs (up to
+    FETCH_RETRIES), a file that is not a report is recorded and skipped. The archive is written before
+    any commitment, and a manifest already in its slot is never committed again, so a week keeps the
+    date of its first manifest.
+    """
     archive = json.loads(archive_path.read_text(encoding="utf-8"))
     sources = json.loads(sources_path.read_text(encoding="utf-8")) if sources_path.exists() else []
-    known = {e["url"] for e in sources}
+    by_url = {e["url"]: e for e in sources}
     pages = source.year_pages()
-    urls = [u for year in sorted(pages)[-2:] for u in source.report_urls(pages[year]) if u not in known]
-    published = []
+    urls = {u for year in sorted(pages)[-2:] for u in source.report_urls(pages[year])}
     for url in sorted(urls, key=lambda u: (source.doc_id(u), u)):
-        body, sha, when = source.download(url)
-        entry = {"url": url, "sha256": sha, "fetched_at": when}
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "report.xlsx"
-            path.write_bytes(body)
-            try:
+        entry = by_url.get(url)
+        if entry and not (entry.get("status") == "fetch-error" and entry.get("attempts", 0) < FETCH_RETRIES):
+            continue
+        try:
+            body, sha, when = source.download(url)
+        except Exception as exc:
+            attempts = (entry or {}).get("attempts", 0) + 1
+            by_url[url] = {"url": url, "status": "fetch-error", "attempts": attempts, "error": f"{type(exc).__name__}: {exc}"[:200]}
+            continue
+        record = {"url": url, "sha256": sha, "fetched_at": when}
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "report.xlsx"
+                path.write_bytes(body)
                 label = labels.from_file(path, url)
-            except sec.ParseError as exc:
-                sources.append({**entry, "status": "error", "error": str(exc)[:200]})
-                continue
-        sources.append({**entry, "status": "ok", "as_of": label["as_of"]})
+        except Exception as exc:  # not a report this parser can read (an HTML page, a damaged file, a new layout)
+            by_url[url] = {**record, "status": "error", "error": f"{type(exc).__name__}: {exc}"[:200]}
+            continue
+        by_url[url] = {**record, "status": "ok", "as_of": label["as_of"]}
         week = label["week"]
         if week in archive["weeks"] or week <= max(archive["weeks"]):
             continue  # a resend or a correction of a week already public: the first file stands
         dataset._keep(archive["weeks"], archive["names"], label, recovered=False)
-        chain.commit(signer, netuid, seal.manifest_channel(week), labels.manifest_text(label["manifest"]))
-        published.append(week)
+        archive["weeks"][week]["parser"] = label["manifest"]["parser"]
     archive["weeks"] = dict(sorted(archive["weeks"].items()))
     archive["names"] = dict(sorted(archive["names"].items()))
     archive_path.write_text(json.dumps(archive, sort_keys=True, separators=(",", ":")), encoding="utf-8")
-    sources_path.write_text(json.dumps(sources, indent=1), encoding="utf-8")
-    return published
+    sources_path.write_text(json.dumps(list(by_url.values()), indent=1), encoding="utf-8")
+
+    owner = chain.owner_hotkey(netuid)
+    committed = []
+    for week in sorted(archive["weeks"])[-seal.RING_WEEKS:]:
+        if week <= launch_week:
+            continue
+        body = archive["weeks"][week]
+        text = labels.manifest_text({"week": week, "sec_sha256": body["sec_sha256"],
+                                     "parser": body.get("parser", archive["parser"]), "label_sha256": body["label_sha256"]})
+        current = chain.read_channel(netuid, owner, seal.manifest_channel(week)).data
+        if current == text:
+            continue
+        held = parse_manifest(current) if current else None
+        if held and held["week"] > week:
+            continue  # the slot already carries a newer week
+        chain.commit(signer, netuid, seal.manifest_channel(week), text)
+        committed.append(week)
+    return committed
 
 
 def verify_week(archive: dict, week: str, source=sec) -> str:

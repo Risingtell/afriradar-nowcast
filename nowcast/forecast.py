@@ -14,6 +14,7 @@ FORMAT = 1
 MAX_BYTES = 64 * 1024
 MAX_TARGETS = 1000
 YIELD_RANGE = (-0.5, 1.0)
+SIZE_RANGE = (1.0, 1e15)     # naira; the largest fund holds about 2e12
 
 
 class ForecastError(Exception):
@@ -36,18 +37,24 @@ def make(netuid: int, week: str, hotkey: str, targets: dict[str, dict]) -> bytes
     return blob
 
 
-def _size(value) -> float | None:
+def _number(value) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    value = float(value)
-    return value if math.isfinite(value) and value > 0 else None
+    try:
+        value = float(value)
+    except (OverflowError, ValueError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def _size(value) -> float | None:
+    value = _number(value)
+    return value if value is not None and SIZE_RANGE[0] <= value <= SIZE_RANGE[1] else None
 
 
 def _yield(value) -> float | None:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return None
-    value = float(value)
-    return value if math.isfinite(value) and YIELD_RANGE[0] < value < YIELD_RANGE[1] else None
+    value = _number(value)
+    return value if value is not None and YIELD_RANGE[0] < value < YIELD_RANGE[1] else None
 
 
 def parse(blob: bytes, *, netuid: int, week: str, hotkey: str) -> dict[str, dict]:
@@ -56,8 +63,8 @@ def parse(blob: bytes, *, netuid: int, week: str, hotkey: str) -> dict[str, dict
         raise ForecastError("forecast file too large")
     try:
         doc = json.loads(blob.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise ForecastError(f"not JSON: {exc}") from None
+    except (ValueError, RecursionError) as exc:  # bad UTF-8 or JSON, a 5000-digit number, deep nesting
+        raise ForecastError(f"not JSON: {type(exc).__name__}") from None
     if not isinstance(doc, dict) or doc.get("format") != FORMAT:
         raise ForecastError("unknown forecast format")
     if doc.get("netuid") != netuid or doc.get("week") != week or doc.get("hotkey") != hotkey:
