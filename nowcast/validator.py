@@ -27,7 +27,7 @@ LOOKBACK_WEEKS = 3               # the commitment ring holds four weeks; read wi
 RETRY_SECONDS = 24 * 3600        # keep looking for a key or a file this long after the cutoff
 FETCH_BUDGET_SECONDS = 600       # network fetching per run; the rest waits for the next run
 PREFETCH_BACKOFF_SECONDS = 6 * 3600  # in the window, retry a failed download at most this often
-FINAL_AFTER_ATTEMPTS = 2         # "file not found" needs this many real attempts, not just a lapsed day
+FINAL_AFTER_ATTEMPTS = 2         # "file not found" needs this many failed attempts after the cutoff
 SCORE_LOOKBACK_WEEKS = 8
 
 
@@ -85,9 +85,10 @@ class Validator:
         owner = self.chain.owner_hotkey(self.netuid)
         return [n for n in self.chain.metagraph(self.netuid) if n.hotkey not in (owner, self.hotkey)]
 
-    def _fetch(self, entry: dict) -> bytes:
+    def _fetch(self, entry: dict, cutoff: float) -> bytes:
         """The entry's file. FetchDeferred when the run's budget is spent (nothing recorded);
-        store.FetchError when every source failed (the attempt is recorded on the entry)."""
+        store.FetchError when every source failed (the attempt is recorded on the entry, and
+        separately counted when made after the week's cutoff)."""
         kept = self.cache.has(entry["cid"])
         if kept is not None:
             return kept
@@ -100,6 +101,8 @@ class Validator:
         except store.FetchError:
             entry["attempts"] = entry.get("attempts", 0) + 1
             entry["tried_at"] = self._now
+            if self._now > cutoff:
+                entry["late_attempts"] = entry.get("late_attempts", 0) + 1
             raise
 
     # 1. collect during the window: record each on-time file commitment and keep a copy of the file
@@ -135,7 +138,7 @@ class Validator:
                 if entry.get("attempts") and self._now - entry.get("tried_at", 0) < PREFETCH_BACKOFF_SECONDS:
                     continue  # failed recently: a dead or dripping link must not eat every run's budget
                 try:
-                    self._fetch(entry)
+                    self._fetch(entry, deadline)
                 except Exception:
                     pass  # tried again when opening
 
@@ -143,7 +146,8 @@ class Validator:
     def open(self, week: str, now: float, baseline: dict | None = None) -> None:
         if now < weeks.round_time(weeks.reveal_round(week)):
             return
-        give_up = now > weeks.cutoff(week).timestamp() + RETRY_SECONDS
+        cutoff = weeks.cutoff(week).timestamp()
+        give_up = now > cutoff + RETRY_SECONDS
         pending = [(h, e) for h, e in self.state["entries"].get(week, {}).items() if e["status"] == "pending"]
         pending.sort(key=lambda he: (he[1].get("attempts", 0), he[0]))  # fewest failed tries first
         for hotkey, entry in pending:
@@ -158,11 +162,11 @@ class Validator:
                     entry["status"] = "no key"
                 continue
             try:
-                blob = self._fetch(entry)
+                blob = self._fetch(entry, cutoff)
             except FetchDeferred:
                 continue
             except store.FetchError:
-                if give_up and entry.get("attempts", 0) >= FINAL_AFTER_ATTEMPTS:
+                if give_up and entry.get("late_attempts", 0) >= FINAL_AFTER_ATTEMPTS:
                     entry["status"] = "file not found"
                 continue
             try:

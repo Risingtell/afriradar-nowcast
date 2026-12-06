@@ -7,7 +7,8 @@ the CID, and keep their own copy, so the file survives even if the miner takes i
 A miner chooses the URL, so the fetcher trusts nothing about it:
 - http(s) only, a well-formed host and port, no whitespace or control characters;
 - the host must resolve to public IPv4 addresses only, and the connection goes to the address that
-  was checked (no second lookup, so DNS rebinding cannot swap in an internal address);
+  was checked (no second lookup, so DNS rebinding cannot swap in an internal address); the lookup
+  itself counts against the time limit;
 - redirects are followed by hand, at most three, each hop checked the same way;
 - a watchdog closes the connection at the total time limit, whether the server is dripping the
   status line, the headers, a chunk header or the body;
@@ -51,6 +52,11 @@ def safe_url(url: str) -> bool:
     return parts.scheme in ("http", "https") and bool(parts.hostname)
 
 
+DENIED = frozenset(ipaddress.ip_address(a) for a in (
+    "168.63.129.16",  # Azure host endpoint, reachable from GitHub's runners, yet "global"
+))
+
+
 def resolve_public(host: str, port: int) -> str | None:
     """One IPv4 address for `host` if every IPv4 address it resolves to is public, else None.
 
@@ -62,26 +68,53 @@ def resolve_public(host: str, port: int) -> str | None:
         ips = [ipaddress.ip_address(info[4][0]) for info in infos]
     except (OSError, UnicodeError, ValueError):
         return None
-    if not ips or not all(ip.is_global for ip in ips):
+    if not ips or not all(ip.is_global and not ip.is_multicast and ip not in DENIED for ip in ips):
         return None
     return str(ips[0])
 
 
-class _Pinned(http.client.HTTPConnection):
-    """An HTTP connection to an address already checked, whatever the host name now resolves to."""
+def _resolve_within(host: str, port: int, seconds: float) -> str | None:
+    """resolve_public, given up after `seconds`: the miner's own name server can stall the lookup."""
+    box: list = []
+    worker = threading.Thread(target=lambda: box.append(resolve_public(host, port)), daemon=True)
+    worker.start()
+    worker.join(max(0.0, seconds))
+    if not box:
+        raise TimeoutError("name lookup too slow")
+    return box[0]
 
-    def __init__(self, host: str, port: int, ip: str, timeout: float):
+
+def _tls_context() -> ssl.SSLContext:
+    return ssl.create_default_context()
+
+
+class _Pinned(http.client.HTTPConnection):
+    """An HTTP connection to an address already checked, whatever the host name now resolves to.
+
+    `live` holds the socket in use for the watchdog. http.client clears `sock` when a response
+    will close the connection (HTTP/1.0, "Connection: close"), while the response goes on reading
+    that same socket.
+    """
+
+    def __init__(self, host: str, port: int, ip: str, timeout: float, deadline: float):
         super().__init__(host, port, timeout=timeout)
         self.ip = ip
+        self.deadline = deadline
         self.killed = False
+        self.live = None
 
-    def _open_socket(self) -> socket.socket:
-        sock = socket.create_connection((self.ip, self.port), self.timeout)
-        self.sock = sock
-        if self.killed:  # the watchdog fired while connecting
+    def _watch(self, sock):
+        self.sock = self.live = sock
+        if self.killed:  # the watchdog fired before it could see this socket
             sock.close()
             raise TimeoutError("source too slow")
         return sock
+
+    def _open_socket(self) -> socket.socket:
+        remaining = max(0.01, self.deadline - time.monotonic())
+        sock = socket.create_connection((self.ip, self.port), min(self.timeout, remaining))
+        sock.settimeout(self.timeout)
+        return self._watch(sock)
 
     def connect(self):
         self._open_socket()
@@ -91,14 +124,18 @@ class _PinnedTLS(_Pinned):
     default_port = http.client.HTTPS_PORT
 
     def connect(self):
-        sock = self._open_socket()  # visible to the watchdog during the handshake
-        self.sock = ssl.create_default_context().wrap_socket(sock, server_hostname=self.host)
+        raw = self._open_socket()
+        # The TLS socket takes over the connection before the handshake: hand it to the watchdog
+        # first, so a handshake that runs past the deadline is cut off like any other read.
+        tls = self._watch(_tls_context().wrap_socket(raw, server_hostname=self.host, do_handshake_on_connect=False))
+        tls.do_handshake()
+        if self.killed:
+            raise TimeoutError("source too slow")
 
 
 def _kill(conn: _Pinned) -> None:
     conn.killed = True
-    sock = conn.sock
-    if sock is not None:
+    for sock in {id(s): s for s in (conn.live, conn.sock) if s is not None}.values():
         for close in (lambda: sock.shutdown(socket.SHUT_RDWR), sock.close):
             try:
                 close()
@@ -111,12 +148,14 @@ def _get(url: str) -> bytes:
     for _ in range(MAX_REDIRECTS + 1):
         if not safe_url(url):
             raise ValueError("refused URL")
+        if time.monotonic() >= deadline:
+            raise TimeoutError("source too slow")
         parts = urllib.parse.urlsplit(url)
         port = parts.port or (443 if parts.scheme == "https" else 80)
-        ip = resolve_public(parts.hostname, port)
+        ip = _resolve_within(parts.hostname, port, deadline - time.monotonic())
         if ip is None:
             raise ValueError("host is not a public address")
-        conn = (_PinnedTLS if parts.scheme == "https" else _Pinned)(parts.hostname, port, ip, READ_TIMEOUT)
+        conn = (_PinnedTLS if parts.scheme == "https" else _Pinned)(parts.hostname, port, ip, READ_TIMEOUT, deadline)
         timer = threading.Timer(max(0.0, deadline - time.monotonic()), _kill, args=(conn,))
         timer.daemon = True
         timer.start()

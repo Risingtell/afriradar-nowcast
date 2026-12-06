@@ -1,5 +1,5 @@
 """Hostile miners, flaky sources and operator slips: none of them may stop a validator or wrongly
-cost an honest miner. Written for the findings of two independent reviews (6 Dec 2026); each test
+cost an honest miner. Written for the findings of three independent reviews (6 Dec 2026); each test
 was checked to fail with its fix reverted."""
 import hashlib
 import json
@@ -137,7 +137,7 @@ class StoreTest(Base):
             with self.assertRaises(store.FetchError):
                 store.fetch(seal.cid(b"x"), f"http://{host}:{port}/f")
         self.assertEqual(seen, [])
-        for ip in ("10.0.0.1", "169.254.169.254", "192.168.1.1", "100.64.0.1"):
+        for ip in ("10.0.0.1", "169.254.169.254", "192.168.1.1", "100.64.0.1", "168.63.129.16", "224.0.0.1"):
             self.assertIsNone(store.resolve_public(ip, 80), ip)
 
     def test_redirects_are_checked_hop_by_hop(self):
@@ -166,12 +166,70 @@ class StoreTest(Base):
             store.fetch(seal.cid(b"x"), f"http://public.test:{port}/f")
 
     def test_dripping_body_headers_or_chunk_header_are_cut_off(self):
+        # HTTP/1.0 and "Connection: close": http.client drops conn.sock while the body still streams
+        old, _ = self.serve(lambda c: (c.sendall(b"HTTP/1.0 200 OK\r\n\r\n"), self.drip(c, b"x" * 100)))
+        self.assert_cut_off(f"http://public.test:{old}/f")
+        closing, _ = self.serve(lambda c: (c.sendall(b"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 100000\r\n\r\n"),
+                                           self.drip(c, b"x" * 100)))
+        self.assert_cut_off(f"http://public.test:{closing}/f")
         body, _ = self.serve(lambda c: (c.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 100000\r\n\r\n"), self.drip(c, b"x" * 100)))
         self.assert_cut_off(f"http://public.test:{body}/f")
         headers, _ = self.serve(lambda c: self.drip(c, b"HTTP/1.1 200 OK\r\nX-Slow: " + b"a" * 200 + b"\r\n\r\n"))
         self.assert_cut_off(f"http://public.test:{headers}/f")
         chunked, _ = self.serve(lambda c: (c.sendall(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n"), self.drip(c, b"0" * 100)))
         self.assert_cut_off(f"http://public.test:{chunked}/f")
+
+    def test_a_slow_tls_handshake_does_not_escape_the_time_limit(self):
+        # A server with a valid certificate stalls the handshake past the limit, then drips the body.
+        import datetime as dt
+        import ssl
+        from cryptography import x509
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from cryptography.x509.oid import NameOID
+        key = ec.generate_private_key(ec.SECP256R1())
+        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "slow.test")])
+        now = dt.datetime.now(dt.timezone.utc)
+        cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+                .serial_number(1).not_valid_before(now - dt.timedelta(days=1)).not_valid_after(now + dt.timedelta(days=1))
+                .add_extension(x509.SubjectAlternativeName([x509.DNSName("slow.test")]), critical=False)
+                .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+                .sign(key, hashes.SHA256()))
+        (self.dir / "c.pem").write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+        (self.dir / "k.pem").write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                                           serialization.NoEncryption()))
+        server_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        server_ctx.load_cert_chain(self.dir / "c.pem", self.dir / "k.pem")
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(2)
+        self.addCleanup(listener.close)
+
+        def slow_then_drip():
+            try:
+                conn, _ = listener.accept()
+                time.sleep(2.5)  # past the 2 s limit, inside the 3 s per-read timeout
+                tls = server_ctx.wrap_socket(conn, server_side=True)
+                tls.recv(65536)
+                tls.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 100000\r\n\r\n")
+                self.drip(tls, b"x" * 30)
+            except OSError:
+                pass
+
+        threading.Thread(target=slow_then_drip, daemon=True).start()
+        self.patch(store, "_tls_context", lambda: ssl.create_default_context(cafile=str(self.dir / "c.pem")))
+        self.patch(store, "resolve_public", lambda host, port: "127.0.0.1")
+        self.patch(store, "TOTAL_TIMEOUT", 2)
+        self.patch(store, "READ_TIMEOUT", 3)
+        self.assert_cut_off(f"https://slow.test:{listener.getsockname()[1]}/f")
+
+    def test_a_stalling_name_lookup_is_cut_off(self):
+        def stall(host, port):
+            time.sleep(6)
+            return "127.0.0.1"
+        self.patch(store, "resolve_public", stall)
+        self.patch(store, "TOTAL_TIMEOUT", 2)
+        self.assert_cut_off("http://slow-dns.test/f")
 
     def test_a_normal_download_returns_the_whole_file(self):
         blob = bytes(range(256)) * 300  # 76.8 KB, several packets
@@ -285,16 +343,43 @@ class ValidatorTest(Base):
         self.validator(chain).tick(now=deadline + 30 * 3600)
         self.assertEqual(self.validator(chain).state["entries"][WEEK]["honest"]["status"], "file not found")
 
+    def test_failures_inside_the_window_do_not_count_towards_file_not_found(self):
+        chain = self.chain()
+        deadline = weeks.cutoff(WEEK).timestamp()
+        chain.advance_to(deadline - 8 * 3600)
+        sent = self.honest(chain, WEEK, deadline - 8 * 3600)
+        path = self.files.root / sent["cid"]
+        path.rename(path.with_suffix(".away"))
+        for t in (deadline - 27000, deadline - 3600):  # two window runs, 6.5 h apart, both fail
+            chain.advance_to(t)
+            self.validator(chain).tick(now=t)
+        self.assertEqual(self.validator(chain).state["entries"][WEEK]["honest"]["attempts"], 2)
+        chain.advance_to(deadline + 27 * 3600)  # then the validator was down for the first day
+        self.validator(chain).tick(now=deadline + 27 * 3600)
+        self.assertEqual(self.validator(chain).state["entries"][WEEK]["honest"]["status"], "pending")
+
+    def test_closed_weeks_are_processed_before_the_open_week(self):
+        chain = self.chain()
+        now = weeks.cutoff(WEEK).timestamp() + 900
+        chain.advance_to(now)
+        v = self.validator(chain)
+        order, real = [], v.collect
+        v.collect = lambda week: (order.append(week), real(week))[1]
+        v.tick(now=now)
+        self.assertEqual(len(order), validator_module.LOOKBACK_WEEKS + 1)
+        self.assertEqual(order, sorted(order))
+
     def test_entries_with_fewer_failed_tries_go_first(self):
         chain = self.chain()
         deadline = weeks.cutoff(WEEK).timestamp()
         chain.advance_to(deadline - 60)
-        cids = {"honest": self.honest(chain, WEEK, deadline - 60)["cid"],
-                "attacker": self.sealed_raw(chain, "attacker", WEEK, forecast.make(NETUID, WEEK, "attacker", {}))}
+        # "attacker" comes first both by name and in the state: only the attempts order puts it last
+        cids = {"attacker": self.sealed_raw(chain, "attacker", WEEK, forecast.make(NETUID, WEEK, "attacker", {})),
+                "honest": self.honest(chain, WEEK, deadline - 60)["cid"]}
         chain.advance_to(deadline + 900)
         v = self.validator(chain)
         v.state["entries"][WEEK] = {h: {"cid": c, "url": "", "block": 1, "status": "pending"} for h, c in cids.items()}
-        v.state["entries"][WEEK]["attacker"]["attempts"] = 5  # "attacker" sorts first by name
+        v.state["entries"][WEEK]["attacker"]["attempts"] = 5
         order = []
         def recorder(file_cid, url="", cache=None, allow_file=False):
             order.append(file_cid)
