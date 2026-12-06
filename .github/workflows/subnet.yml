@@ -1,0 +1,111 @@
+# Runs the testnet subnet on GitHub's free runners: the owner's SEC job, the reference miner and one
+# validator. Testnet keys only (they hold test TAO with no value); they come from repository secrets.
+#
+# Repository variable: NETUID. Secrets: OWNER_COLDKEY, OWNER_COLDKEYPUB, OWNER_HOTKEY, MINER_COLDKEY, MINER_COLDKEYPUB,
+#          MINER_HOTKEY, VALIDATOR_COLDKEY, VALIDATOR_COLDKEYPUB, VALIDATOR_HOTKEY
+# State (validator record, sealed forecast files) lives on the `ops` branch; new SEC weeks are
+# committed to the default branch.
+name: subnet
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # validator every three hours (weights well inside the 5000-block activity cutoff)
+    - cron: "5 9,15 * * 5"   # Friday: reference miner, twice, hours before the 22:59 UTC cutoff
+    - cron: "40 6 * * 1-5"   # weekdays: owner checks SEC for a new weekly report
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "validate, mine or publish"
+        default: validate
+
+concurrency:
+  group: subnet
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -e ".[chain]"
+
+      - name: Which job
+        id: job
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "name=${{ inputs.job }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "5 9,15 * * 5" ]; then echo "name=mine" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "40 6 * * 1-5" ]; then echo "name=publish" >> "$GITHUB_OUTPUT"
+          else echo "name=validate" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Wallets
+        env:
+          OWNER_COLDKEY: ${{ secrets.OWNER_COLDKEY }}
+          OWNER_COLDKEYPUB: ${{ secrets.OWNER_COLDKEYPUB }}
+          OWNER_HOTKEY: ${{ secrets.OWNER_HOTKEY }}
+          MINER_COLDKEY: ${{ secrets.MINER_COLDKEY }}
+          MINER_COLDKEYPUB: ${{ secrets.MINER_COLDKEYPUB }}
+          MINER_HOTKEY: ${{ secrets.MINER_HOTKEY }}
+          VALIDATOR_COLDKEY: ${{ secrets.VALIDATOR_COLDKEY }}
+          VALIDATOR_COLDKEYPUB: ${{ secrets.VALIDATOR_COLDKEYPUB }}
+          VALIDATOR_HOTKEY: ${{ secrets.VALIDATOR_HOTKEY }}
+        run: |
+          umask 077
+          for role in owner miner validator; do
+            up=$(echo "$role" | tr a-z A-Z)
+            dir="$HOME/.bittensor/wallets/nowcast-$role"
+            mkdir -p "$dir/hotkeys"
+            printenv "${up}_COLDKEY" > "$dir/coldkey"
+            printenv "${up}_COLDKEYPUB" > "$dir/coldkeypub.txt"
+            printenv "${up}_HOTKEY" > "$dir/hotkeys/default"
+          done
+
+      - name: Restore ops state
+        run: |
+          git fetch origin ops || true
+          mkdir -p ops
+          if git rev-parse --verify -q origin/ops >/dev/null; then git --work-tree=ops checkout origin/ops -- . ; fi
+          git reset -q
+
+      - name: Publish new SEC weeks (owner)
+        if: steps.job.outputs.name == 'publish'
+        run: |
+          python -m nowcast publish --netuid "${{ vars.NETUID }}" --wallet nowcast-owner
+          git config user.name "nowcast-bot"; git config user.email "nowcast-bot@users.noreply.github.com"
+          git add data/labels.json data/sources.json
+          git diff --cached --quiet || { git commit -m "SEC week published"; git push; }
+
+      - name: Mine (reference model)
+        if: steps.job.outputs.name == 'mine'
+        run: |
+          python -m nowcast mine --netuid "${{ vars.NETUID }}" --wallet nowcast-miner \
+            --files-dir ops/forecasts \
+            --url-base "https://raw.githubusercontent.com/${{ github.repository }}/ops/forecasts"
+
+      - name: Validate
+        if: steps.job.outputs.name == 'validate'
+        run: |
+          python -m nowcast validate --netuid "${{ vars.NETUID }}" --wallet nowcast-validator \
+            --state ops/validator/state.json --cache ops/validator/files
+
+      - name: Save ops state
+        if: always() && steps.job.outputs.name != 'publish'
+        run: |
+          cd ops
+          git init -q -b ops 2>/dev/null || true
+          git config user.name "nowcast-bot"; git config user.email "nowcast-bot@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" 2>/dev/null || true
+          git fetch -q origin ops 2>/dev/null && git reset -q --soft origin/ops || true
+          git add -A
+          git diff --cached --quiet || { git commit -qm "ops: ${{ steps.job.outputs.name }}"; git push -q origin HEAD:ops; }

@@ -109,30 +109,37 @@ class FakeChain:
 
 
 class BittensorChain:
-    """The same interface over the Bittensor SDK. `wallet` arguments are bittensor Wallet objects."""
+    """The same interface over the Bittensor SDK (v11). `wallet` arguments are bittensor Wallet objects.
+
+    Checked against the live runtimes on 6 Dec 2026 (testnet spec 499, mainnet spec 498): both have
+    Commitments.set_commitment_to, ChannelCommitmentOf and ChannelRevealedCommitments, so channel
+    commitments and chain-side timelock reveals work on either network.
+    """
 
     def __init__(self, network: str = "test"):
         import bittensor as bt  # imported here so the rest of the package runs without it
 
         self.bt = bt
         self.sub = bt.Subtensor(network)
+        self._times: dict[int, float] = {}
 
     def block(self) -> int:
         return int(self.sub.block)
 
     def block_time(self, block: int) -> float:
-        # Estimated from the current head: exact enough to compare with a cutoff hours away.
-        head = self.block()
-        return time.time() - (head - block) * BLOCK_SECONDS
+        """The block's own timestamp (its Timestamp.set inherent), not an estimate."""
+        if block not in self._times:
+            info = self.sub.block_info(block)
+            if info is None:
+                raise RuntimeError(f"block {block} not found")
+            self._times[block] = info.timestamp.timestamp()
+        return self._times[block]
 
     def metagraph(self, netuid: int) -> list[Neuron]:
-        out = []
-        for n in self.sub.neurons.all(netuid=netuid):
-            out.append(Neuron(int(n.uid), str(n.hotkey), bool(getattr(n, "validator_permit", False)), float(getattr(n, "stake", 0) or 0)))
-        return out
+        return [Neuron(n.uid, n.hotkey, n.validator_permit) for n in self.sub.read("neurons", netuid=netuid)]
 
     def owner_hotkey(self, netuid: int) -> str:
-        return str(self.sub.read("subnet_owner_hotkey", netuid=netuid))
+        return str(self.sub.query(self.bt.storage.SubtensorModule.SubnetOwnerHotkey, [netuid]))
 
     def commit(self, wallet, netuid: int, channel: int, data: str, reveal_round: int | None = None) -> None:
         intent = self.bt.SetChannelCommitment(netuid=netuid, channel=channel, data=data, reveal_round=reveal_round)
@@ -141,13 +148,26 @@ class BittensorChain:
             raise RuntimeError(f"commitment failed: {result.error}")
 
     def read_channel(self, netuid: int, hotkey: str, channel: int) -> Channel:
-        record = self.sub.read("channel_commitment", netuid=netuid, channel=channel, hotkey_ss58=hotkey)
+        record = self.sub.read("channel_commitment", netuid=netuid, mechid=0, channel=channel, hotkey_ss58=hotkey)
         if record is None:
             return Channel()
-        revealed = [(int(r.block), str(r.data)) for r in (getattr(record, "revealed", None) or [])]
-        return Channel(getattr(record, "block", None), getattr(record, "data", None), getattr(record, "reveal_round", None), revealed)
+        sealed_round = _timelock_round(record.fields)
+        block = int(record.block) or None
+        data = None if sealed_round is not None or block is None else record.data
+        revealed = [(int(r["block"]), str(r["data"])) for r in record.revealed or []]
+        return Channel(block, data, sealed_round, revealed)
 
     def set_weights(self, wallet, netuid: int, uids: list[int], values: list[float]) -> None:
         result = self.sub.execute(self.bt.SetWeights(netuid=netuid, uids=uids, weights=values), wallet)
         if not result.success:
             raise RuntimeError(f"set_weights failed: {result.error}")
+
+
+def _timelock_round(fields: list) -> int | None:
+    """The reveal round of a sealed (TimelockEncrypted) field, if the active record has one."""
+    for entry in fields or []:
+        items = entry.items() if isinstance(entry, dict) else [tuple(entry)] if isinstance(entry, (list, tuple)) and len(entry) == 2 else []
+        for variant, value in items:
+            if variant == "TimelockEncrypted" and isinstance(value, dict):
+                return int(value["reveal_round"])
+    return None

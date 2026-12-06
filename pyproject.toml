@@ -12,7 +12,7 @@ license = { text = "MIT" }
 dependencies = ["openpyxl>=3.1", "cryptography>=42"]
 
 [project.optional-dependencies]
-chain = ["bittensor>=10"]
+chain = ["bittensor>=11.3,<12"]
 test = ["pytest>=8"]
 
 [tool.setuptools]
