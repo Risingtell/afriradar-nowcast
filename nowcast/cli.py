@@ -72,8 +72,8 @@ def cmd_validate(args) -> int:
 
 def cmd_publish(args) -> int:
     chain = _chain(args)
-    wallet, _ = _wallet(args)
-    print(json.dumps({"committed": live.publish(chain, wallet, args.netuid, Path(args.labels), Path(args.sources), args.launch_week)}))
+    wallet, hotkey = _wallet(args)
+    print(json.dumps({"committed": live.publish(chain, wallet, hotkey, args.netuid, Path(args.labels), Path(args.sources), args.launch_week)}))
     return 0
 
 

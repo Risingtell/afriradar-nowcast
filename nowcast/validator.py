@@ -26,7 +26,13 @@ from . import scoring, seal, store, weeks
 LOOKBACK_WEEKS = 3               # the commitment ring holds four weeks; read within three
 RETRY_SECONDS = 24 * 3600        # keep looking for a key or a file this long after the cutoff
 FETCH_BUDGET_SECONDS = 600       # network fetching per run; the rest waits for the next run
+PREFETCH_BACKOFF_SECONDS = 6 * 3600  # in the window, retry a failed download at most this often
+FINAL_AFTER_ATTEMPTS = 2         # "file not found" needs this many real attempts, not just a lapsed day
 SCORE_LOOKBACK_WEEKS = 8
+
+
+class FetchDeferred(Exception):
+    """This run's fetch budget is spent: the entry waits for the next run, with nothing decided."""
 
 
 class ArchiveLabels:
@@ -59,6 +65,7 @@ class Validator:
         self.labels = labels
         self.state = self._load()
         self._fetch_end = math.inf
+        self._now = time.time()
 
     # state
     def _load(self) -> dict:
@@ -79,12 +86,21 @@ class Validator:
         return [n for n in self.chain.metagraph(self.netuid) if n.hotkey not in (owner, self.hotkey)]
 
     def _fetch(self, entry: dict) -> bytes:
+        """The entry's file. FetchDeferred when the run's budget is spent (nothing recorded);
+        store.FetchError when every source failed (the attempt is recorded on the entry)."""
         kept = self.cache.has(entry["cid"])
         if kept is not None:
             return kept
+        if entry.get("tried_at") == self._now:
+            raise store.FetchError("already tried in this run")  # one attempt per run, counted once
         if time.monotonic() > self._fetch_end:
-            raise store.FetchError("fetch budget for this run used up")
-        return store.fetch(entry["cid"], entry["url"], self.cache, allow_file=self.allow_file_urls)
+            raise FetchDeferred()
+        try:
+            return store.fetch(entry["cid"], entry["url"], self.cache, allow_file=self.allow_file_urls)
+        except store.FetchError:
+            entry["attempts"] = entry.get("attempts", 0) + 1
+            entry["tried_at"] = self._now
+            raise
 
     # 1. collect during the window: record each on-time file commitment and keep a copy of the file
     def collect(self, week: str) -> None:
@@ -116,6 +132,8 @@ class Validator:
                 kc = self.chain.read_channel(self.netuid, n.hotkey, seal.key_channel(week))
                 if kc.reveal_round is not None:
                     entry["reveal_round"] = kc.reveal_round
+                if entry.get("attempts") and self._now - entry.get("tried_at", 0) < PREFETCH_BACKOFF_SECONDS:
+                    continue  # failed recently: a dead or dripping link must not eat every run's budget
                 try:
                     self._fetch(entry)
                 except Exception:
@@ -126,9 +144,9 @@ class Validator:
         if now < weeks.round_time(weeks.reveal_round(week)):
             return
         give_up = now > weeks.cutoff(week).timestamp() + RETRY_SECONDS
-        for hotkey, entry in self.state["entries"].get(week, {}).items():
-            if entry["status"] != "pending":
-                continue
+        pending = [(h, e) for h, e in self.state["entries"].get(week, {}).items() if e["status"] == "pending"]
+        pending.sort(key=lambda he: (he[1].get("attempts", 0), he[0]))  # fewest failed tries first
+        for hotkey, entry in pending:
             seen = entry.get("reveal_round")
             if seen is not None and not weeks.reveal_round_ok(week, seen):
                 entry["status"] = "wrong reveal round"
@@ -141,8 +159,10 @@ class Validator:
                 continue
             try:
                 blob = self._fetch(entry)
+            except FetchDeferred:
+                continue
             except store.FetchError:
-                if give_up:
+                if give_up and entry.get("attempts", 0) >= FINAL_AFTER_ATTEMPTS:
                     entry["status"] = "file not found"
                 continue
             try:
@@ -223,10 +243,11 @@ class Validator:
         run goes on; state is saved after every step.
         """
         now = time.time() if now is None else now
+        self._now = now
         self._fetch_end = time.monotonic() + FETCH_BUDGET_SECONDS
         open_week = weeks.current_week(dt_from(now))
         report = {"collected": [], "scored": [], "errors": []}
-        for back in range(0, LOOKBACK_WEEKS + 1):
+        for back in range(LOOKBACK_WEEKS, -1, -1):  # closed weeks first: their files decide scores
             week = weeks.shift(open_week, -back)
             try:
                 self.collect(week)

@@ -2,7 +2,8 @@
 # validator. Testnet keys only (they hold test TAO with no value); they come from repository secrets.
 #
 # Repository variable: NETUID. Secrets, per role (OWNER, MINER, VALIDATOR): <ROLE>_COLDKEY, <ROLE>_COLDKEYPUB,
-# <ROLE>_HOTKEY (the keyfile contents) and, if that coldkey is encrypted, <ROLE>_COLDKEY_PASSWORD.
+# <ROLE>_HOTKEY (the keyfile contents) and, if that coldkey is encrypted, <ROLE>_COLDKEY_PASSWORD
+# (passed as BT_WALLET_PASSWORD, which the SDK reads in plain text before anything else).
 # Commitments are signed by the coldkey (Commitments.set_commitment_to), weights by the hotkey.
 # State (validator record, sealed forecast files) lives on the `ops` branch; new SEC weeks are
 # committed to the default branch.
@@ -61,9 +62,6 @@ jobs:
           VALIDATOR_COLDKEY: ${{ secrets.VALIDATOR_COLDKEY }}
           VALIDATOR_COLDKEYPUB: ${{ secrets.VALIDATOR_COLDKEYPUB }}
           VALIDATOR_HOTKEY: ${{ secrets.VALIDATOR_HOTKEY }}
-          OWNER_COLDKEY_PASSWORD: ${{ secrets.OWNER_COLDKEY_PASSWORD }}
-          MINER_COLDKEY_PASSWORD: ${{ secrets.MINER_COLDKEY_PASSWORD }}
-          VALIDATOR_COLDKEY_PASSWORD: ${{ secrets.VALIDATOR_COLDKEY_PASSWORD }}
         run: |
           umask 077
           for role in owner miner validator; do
@@ -73,12 +71,6 @@ jobs:
             printenv "${up}_COLDKEY" > "$dir/coldkey"
             printenv "${up}_COLDKEYPUB" > "$dir/coldkeypub.txt"
             printenv "${up}_HOTKEY" > "$dir/hotkeys/default"
-            pw="$(printenv "${up}_COLDKEY_PASSWORD" || true)"
-            if [ -n "$pw" ]; then
-              # The SDK reads the password from BT_PW_<keyfile path, / and . as _, upper case>.
-              var="BT_PW_$(printf '%s' "$dir/coldkey" | tr '/.' '__' | tr '[:lower:]' '[:upper:]')"
-              echo "$var=$pw" >> "$GITHUB_ENV"
-            fi
           done
 
       - name: Restore ops state
@@ -90,6 +82,8 @@ jobs:
 
       - name: Publish new SEC weeks (owner)
         if: steps.job.outputs.name == 'publish'
+        env:
+          BT_WALLET_PASSWORD: ${{ secrets.OWNER_COLDKEY_PASSWORD }}  # plain text, read first by the SDK
         run: |
           python -m nowcast publish --netuid "${{ vars.NETUID }}" --wallet nowcast_owner
           git config user.name "nowcast-bot"; git config user.email "nowcast-bot@users.noreply.github.com"
@@ -98,6 +92,8 @@ jobs:
 
       - name: Mine (reference model)
         if: steps.job.outputs.name == 'mine'
+        env:
+          BT_WALLET_PASSWORD: ${{ secrets.MINER_COLDKEY_PASSWORD }}
         run: |
           python -m nowcast mine --netuid "${{ vars.NETUID }}" --wallet nowcast_miner \
             --files-dir ops/forecasts \
@@ -105,6 +101,8 @@ jobs:
 
       - name: Validate
         if: steps.job.outputs.name == 'validate'
+        env:
+          BT_WALLET_PASSWORD: ${{ secrets.VALIDATOR_COLDKEY_PASSWORD }}
         run: |
           python -m nowcast validate --netuid "${{ vars.NETUID }}" --wallet nowcast_validator \
             --state ops/validator/state.json --cache ops/validator/files
