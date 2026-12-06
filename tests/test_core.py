@@ -60,16 +60,25 @@ class SealTest(unittest.TestCase):
         with self.assertRaises(seal.SealError):
             seal.check_cid(blob + b"x", seal.cid(blob))
 
-    def test_commitment_round_trip(self):
+    def test_commitments_round_trip(self):
         file_cid = seal.cid(b"x")
-        text = seal.commitment_text("2026-12-18", file_cid, 34700000, b"\x00\xffsealed")
-        self.assertEqual(
-            seal.parse_commitment(text),
-            {"week": "2026-12-18", "cid": file_cid, "reveal_round": 34700000, "sealed_key": b"\x00\xffsealed"},
-        )
-        for bad in ("", "nc1:2026-12-18", "nc2:2026-12-18:%s:1:AA" % file_cid, "nc1:2026-12-18:notacid:1:AA", "nc1:2026-12-18:%s:x:AA" % file_cid):
+        text = seal.file_commitment("2026-12-18", file_cid, "https://example.org/f")
+        self.assertEqual(seal.parse_file_commitment(text), {"week": "2026-12-18", "cid": file_cid, "url": "https://example.org/f"})
+        self.assertEqual(seal.parse_file_commitment(seal.file_commitment("2026-12-18", file_cid))["url"], "")
+        key = bytes(range(32))
+        self.assertEqual(seal.parse_key_commitment(seal.key_commitment("2026-12-18", file_cid, key))["key"], key)
+        for bad in ("", "nc1 2026-12-18", "nc2 2026-12-18 %s" % file_cid, "nc1 2026-12-18 notacid"):
             with self.assertRaises(seal.SealError):
-                seal.parse_commitment(bad)
+                seal.parse_file_commitment(bad)
+        with self.assertRaises(seal.SealError):
+            seal.parse_key_commitment("nck1 2026-12-18 %s AAAA" % file_cid)  # key too short
+
+    def test_channels_rotate_over_four_weeks(self):
+        chans = [seal.file_channel(weeks.shift("2026-12-18", i)) for i in range(5)]
+        self.assertEqual(len(set(chans[:4])), 4)
+        self.assertEqual(chans[0], chans[4])
+        self.assertTrue(all(seal.key_channel(weeks.shift("2026-12-18", i)) == c + 1 for i, c in enumerate(chans)))
+        self.assertTrue(set(chans).isdisjoint({seal.manifest_channel(weeks.shift("2026-12-18", i)) for i in range(4)}))
 
 
 class ForecastTest(unittest.TestCase):

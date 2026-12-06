@@ -4,9 +4,10 @@
    the ciphertext to the subnet, week and hotkey, so it cannot be reused under another name.
 2. The ciphertext is addressed by its content (an IPFS CIDv1, raw codec, SHA-256), so anyone can
    fetch it from any copy and check it is the committed file.
-3. The file key is sealed with drand timelock encryption to the first round after the deadline and
-   committed on chain next to the CID. Once that round is published, anyone can open every file.
-   There is no reveal step for the miner.
+3. The CID is committed on chain in the clear before the deadline, so validators can fetch and keep
+   every file during the window. The file key is committed in a timelocked commitment set to the
+   first drand round after the deadline; the chain decrypts it at that round. There is no reveal
+   step for the miner, so a forecast cannot be held back.
 """
 from __future__ import annotations
 
@@ -61,24 +62,69 @@ def check_cid(blob: bytes, expected: str) -> None:
         raise SealError("fetched file does not match the committed CID")
 
 
-# The on-chain commitment, public from the moment it is made:
-#   nc1:<week>:<cid>:<reveal round>:<sealed key, base64url>
-# The sealed key is the drand timelock ciphertext of the 32-byte file key.
+# On-chain commitments. Each week uses its own pair of channels from a four-week ring, so a miner's
+# next commitment never overwrites one validators may still need to read.
+#   file channel (public at once):         "nc1 <week> <cid> <url>"   (url may be empty)
+#   key channel (timelocked by the chain): "nck1 <week> <cid> <file key, base64url>"
+# The chain itself decrypts the key channel at the reveal round, so no miner action is needed.
 
-def commitment_text(week: str, file_cid: str, reveal_round: int, sealed_key: bytes) -> str:
-    sealed = base64.urlsafe_b64encode(sealed_key).decode("ascii").rstrip("=")
-    return f"nc1:{week}:{file_cid}:{reveal_round}:{sealed}"
+RING_WEEKS = 4
+FILE_CHANNEL_BASE = 10
+KEY_CHANNEL_BASE = 11
+MANIFEST_CHANNEL_BASE = 20
+EPOCH_WEEK = "2025-01-03"
+MAX_COMMITMENT_BYTES = 512
 
 
-def parse_commitment(text: str) -> dict:
-    parts = (text or "").split(":")
-    if len(parts) != 5 or parts[0] != "nc1":
-        raise SealError("not a nowcast commitment")
-    _, week, file_cid, round_text, sealed = parts
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", week) or not CID_RE.fullmatch(file_cid) or not round_text.isdigit():
-        raise SealError("malformed nowcast commitment")
+def week_index(week: str) -> int:
+    import datetime as _dt
+    return (_dt.date.fromisoformat(week) - _dt.date.fromisoformat(EPOCH_WEEK)).days // 7
+
+
+def file_channel(week: str) -> int:
+    return FILE_CHANNEL_BASE + 2 * (week_index(week) % RING_WEEKS)
+
+
+def key_channel(week: str) -> int:
+    return KEY_CHANNEL_BASE + 2 * (week_index(week) % RING_WEEKS)
+
+
+def manifest_channel(week: str) -> int:
+    return MANIFEST_CHANNEL_BASE + week_index(week) % RING_WEEKS
+
+
+def file_commitment(week: str, file_cid: str, url: str = "") -> str:
+    if " " in url:
+        raise SealError("url may not contain spaces")
+    text = f"nc1 {week} {file_cid} {url}".rstrip()
+    if len(text.encode("utf-8")) > MAX_COMMITMENT_BYTES:
+        raise SealError("file commitment over 512 bytes")
+    return text
+
+
+def key_commitment(week: str, file_cid: str, key: bytes) -> str:
+    return f"nck1 {week} {file_cid} " + base64.urlsafe_b64encode(key).decode("ascii").rstrip("=")
+
+
+def _week_ok(week: str) -> bool:
+    return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", week))
+
+
+def parse_file_commitment(text: str) -> dict:
+    parts = (text or "").split(" ")
+    if len(parts) not in (3, 4) or parts[0] != "nc1" or not _week_ok(parts[1]) or not CID_RE.fullmatch(parts[2]):
+        raise SealError("not a nowcast file commitment")
+    return {"week": parts[1], "cid": parts[2], "url": parts[3] if len(parts) == 4 else ""}
+
+
+def parse_key_commitment(text: str) -> dict:
+    parts = (text or "").split(" ")
+    if len(parts) != 4 or parts[0] != "nck1" or not _week_ok(parts[1]) or not CID_RE.fullmatch(parts[2]):
+        raise SealError("not a nowcast key commitment")
     try:
-        sealed_key = base64.urlsafe_b64decode(sealed + "=" * (-len(sealed) % 4))
+        key = base64.urlsafe_b64decode(parts[3] + "=" * (-len(parts[3]) % 4))
     except (ValueError, TypeError):
-        raise SealError("sealed key is not base64") from None
-    return {"week": week, "cid": file_cid, "reveal_round": int(round_text), "sealed_key": sealed_key}
+        raise SealError("file key is not base64") from None
+    if len(key) != KEY_BYTES:
+        raise SealError("file key has the wrong length")
+    return {"week": parts[1], "cid": parts[2], "key": key}
