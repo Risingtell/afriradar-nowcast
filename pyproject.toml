@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "afriradar-nowcast"
+version = "0.1.0"
+description = "A Bittensor subnet where miners nowcast Nigerian money market fund sizes and yields, scored against SEC Nigeria's weekly report."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["openpyxl>=3.1", "cryptography>=42"]
+
+[project.optional-dependencies]
+chain = ["bittensor>=10"]
+test = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["nowcast"]

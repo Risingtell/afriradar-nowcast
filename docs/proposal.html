@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>AfriRadar Nowcast: Bittensor subnet proposal</title></head>
+<body>
+
+<h1>AfriRadar Nowcast</h1>
+<p><b>A Bittensor subnet that estimates this week's flows and yields for Nigeria's money market funds, 10 to 12 days before the regulator publishes them.</b></p>
+<p>2026 Bittensor Global Hackathon, Checkpoint #1 (Project Proposal)<br>
+Track: <b>Build a Subnet</b><br>
+Builder: Oluwasogo Israel Ajala, Rising Technology (Kano, Nigeria). Telegram @risingtell</p>
+
+<h2>1. Summary</h2>
+<p>Every week the Securities and Exchange Commission of Nigeria (SEC) publishes one spreadsheet with the size, price and yield of every collective investment scheme in the country. It arrives 10 to 12 days after the week ends. Nigeria's 52 money market funds alone hold <b>₦7.06 trillion for 972,242 unitholders</b> (week ended 20 November 2026), and many weekly decisions about that cash are made on numbers that are almost two weeks old.</p>
+<p>AfriRadar Nowcast is a subnet where miners estimate each fund's size and yield for the week that just ended. Forecasts are sealed with timelock encryption, so they cannot be copied before the deadline or withheld after it without scoring -1. Validators score them against the official SEC file when it lands, and miner rewards are paid for beating the last published figures, apart from a small capped pool that keeps brand-new miners alive until their first score. A backtest on 99 weeks of SEC data shows a simple model already beats that baseline on fund size, so the commodity leads with flows: the earliest accurate estimate of where Nigerian savers' money is moving.</p>
+
+<h2>2. The problem</h2>
+<ul>
+<li>The SEC weekly valuation report is the only complete, official source for Nigerian fund data: 222 funds in 9 categories (week ended 20 November 2026), each with net asset value, unit price, week-to-date and year-to-date yield, and unitholders.</li>
+<li>It is published 10 to 12 days late. Fund managers watching competitors, fintech apps choosing where to place customer cash, treasury desks, pension administrators and financial journalists all work with stale numbers.</li>
+<li>The numbers move. Across 99 weeks (January 2025 to November 2026), a typical money market fund grows or shrinks 1.7% in a week, and 1 in 10 weeks moves it more than 7.6%. Yields change by a median 0.24 percentage points a week, and 1 in 10 changes is larger than 1.37 points.</li>
+</ul>
+
+<h2>3. The commodity</h2>
+<p>For every money market fund in the SEC report and every week W:</p>
+<ul>
+<li><b>Size (primary target):</b> the fund's net asset value in naira that SEC will print for week W. Size changes show where money is flowing between funds, which is what fund managers pay to know early.</li>
+<li><b>Yield (hard target):</b> the annualised week-to-date yield SEC will print. Simple models do not beat the last published yield (Appendix A), so this is where diverse miner models must prove themselves.</li>
+</ul>
+<p>About 52 funds x 2 values = roughly 104 targets per week. The value is timeliness, not prophecy: the commodity is the fastest accurate estimate built from public information. Miners may use any public source, including managers' own published daily figures, Treasury bill auction results and interbank rates.</p>
+<p><b>Output:</b> each week the subnet publishes a consensus nowcast built from the top 5 miners by rolling score, weighted by score: the median estimate for every fund plus the 10 to 90% range, so customers can see the uncertainty.</p>
+
+<h2>4. Why Bittensor</h2>
+<ul>
+<li><b>Truth is objective, public and delayed.</b> There is no discretionary judging: the rules and the scorer are public, and the truth is a file anyone can download from the regulator.</li>
+<li><b>The skill is spread out.</b> Good nowcasts need people who follow Nigerian money markets, collect managers' published figures, model flows between funds or know a fund well. An open competition finds and pays whoever is best, and keeps replacing weak miners.</li>
+<li><b>Cost.</b> A single firm building this would need analysts on every fund. The subnet pays for accuracy above a free baseline, and nothing for copying it.</li>
+</ul>
+
+<h2>5. Incentive mechanism</h2>
+
+<h3>5.1 Timing and information set</h3>
+<ul>
+<li>Week W ends Friday. The submission window closes <b>Friday 23:59 West Africa Time (WAT)</b>, at the end of week W.</li>
+<li>At that moment the newest SEC file is usually for week W-2, sometimes W-3. That last published week is the baseline. It is two to three weeks old, which is exactly the gap the subnet fills.</li>
+<li>SEC publishes week W around 10 to 12 days later. Validators then score week W.</li>
+</ul>
+
+<h3>5.2 Sealed forecasts that cannot be copied or withheld</h3>
+<ul>
+<li>The miner encrypts its forecast file with a fresh random key and pins the ciphertext to IPFS. Because it is encrypted, publishing it leaks nothing, and anyone can fetch it by its content address (CID).</li>
+<li>Before the deadline it publishes one channel commitment on-chain (Commitments pallet) holding: the CID, bound to the netuid, week, hotkey and a salt; and the file key, sealed with Bittensor's timelock encryption (<code>timelock.encrypt</code>, drand).</li>
+<li><b>The reveal round is fixed by the rules:</b> the sealed key must name the first drand round after the deadline (within a small published tolerance). A commitment naming a later round, or a forecast whose key has not opened by the scoring block, scores -1 on every target that week.</li>
+<li>Validators fetch and pin every committed CID during the window. After the reveal round anyone can read the key from the chain and open every file. There is no reveal step for the miner, so a miner cannot hold back a forecast that looks bad.</li>
+<li>A committed forecast whose ciphertext cannot be fetched by its CID, or that does not decrypt to a valid file, scores -1 on every target that week.</li>
+<li>If the full forecast fits inside the timelocked commitment itself, the miner posts it directly and no separate file is needed. The size limit will be confirmed on testnet.</li>
+</ul>
+
+<h3>5.3 Ground truth: the regulator, not the subnet</h3>
+<ul>
+<li>There is no subnet-operated oracle. The SEC is the oracle; the question is who reads its file. Every validator downloads the SEC spreadsheet itself from sec.gov.ng and parses it with the open-source parser shipped in the validator. The parser checks each section against SEC's own sub-total rows and the report's NAV Comparison sheet, and rejects the file on any mismatch.</li>
+<li><b>Data manifest per round:</b> week ID, SHA-256 of the SEC file, parser commit, and SHA-256 of the resulting label file. Validators publish it on-chain. A week is scored only when a stake-weighted majority of active validators publish the same SEC file hash (and at least 3 of 5 validators by mainnet).</li>
+<li>Values that fail sanity bands are excluded for everyone: for example a manager typing 17.5 where the file expects 0.175 (a 100x unit error that reads as 1750%), or a week-to-date yield beyond plus or minus 50%.</li>
+<li>If SEC skips a week (it did for 31 October 2025), the week is recovered from the next report's previous-week columns, or voided if that is not possible. New funds enter scoring after two weeks of history.</li>
+</ul>
+
+<h3>5.4 Scoring: pay for skill above the last published figures</h3>
+<ul>
+<li><b>Baseline:</b> the last published value at the cutoff (week W-2 or W-3).</li>
+<li><b>Error per target:</b> size error as an absolute log ratio (a percentage error that treats growth and shrinkage alike); yield error in percentage points.</li>
+<li><b>Skill per target:</b> (baseline error minus miner error) divided by the larger of the baseline error and a small floor (0.5% for size, 0.05 points for yield), clipped to between -1 and 1. A miner that submits the baseline scores exactly 0, and the floor prevents blow-ups in quiet weeks.</li>
+<li><b>Week score:</b> 60% mean size skill plus 40% mean yield skill, with every fund counted equally. Size carries more weight because that is where the evidence shows an edge.</li>
+<li>A missing target scores -1, so a miner cannot pick only the easy funds.</li>
+<li><b>Rolling score with a cold-start shrink:</b> the sum of the miner's last scored weeks (up to 8) divided by 8. A new miner's first scored week counts at one eighth weight; from its eighth scored week on, the score is the mean of its last 8 weeks. One lucky week cannot dominate.</li>
+<li><b>Weights:</b> linear in the rolling score, for miners whose rolling score is above zero. A linear curve does not reward lucky long shots the way a squared curve would. The reward distribution will be simulated on the replay data during the prototype.</li>
+<li><b>Probation:</b> because truth arrives 2 to 3 weeks after a miner's first forecast, a miner with complete, on-time forecasts and no scored week yet shares a capped probation pool (at most 5% of miner emission), an incentive to keep forecasting while it waits. The share ends at its first scored week. All other miner emission is skill-weighted.</li>
+<li><b>Unearned weight:</b> if no miner has a positive score, the miner share is sent to the owner hotkey, which Bittensor burns: its documentation states that miner emission directed at owner hotkeys is "burned or recycled, never paid". The subnet sets recycle_or_burn to burn. The owner earns nothing when miners fail.</li>
+</ul>
+
+<h3>5.5 Attacks and defences</h3>
+<table border="1" cellpadding="6">
+<tr><th>Attack</th><th>Defence</th></tr>
+<tr><td>Copying another miner's forecast</td><td>Every forecast is encrypted until a drand round after the deadline.</td></tr>
+<tr><td>Withholding a forecast that looks bad</td><td>No miner reveal step: the timelocked key opens on its own at the first drand round after the deadline. A later reveal round, a key not open by scoring, or a ciphertext that cannot be fetched scores -1 on every target.</td></tr>
+<tr><td>Submitting the last published number</td><td>Scores exactly 0 by construction.</td></tr>
+<tr><td>Sybil "shotgun": many hotkeys with spread-out guesses</td><td>Each hotkey pays the registration price, and the subnet sets collateral_lock_share so part of that price is locked as alpha and released only against earned emission. Each hotkey must beat the baseline on average across about 104 targets a week, rolling scores shrink toward 0, and weights are linear, so random spreads lose money.</td></tr>
+<tr><td>Farming the probation pool</td><td>The pool is capped at 5%, split across all probation miners, and lasts only until a miner's first scored week (2 to 3 weeks), far less than the locked collateral per hotkey.</td></tr>
+<tr><td>Forecasting only the easy funds</td><td>Every missing target scores -1.</td></tr>
+<tr><td>Late or back-dated forecasts</td><td>Only commitments in blocks before the deadline count.</td></tr>
+<tr><td>Racing the published data instead of forecasting</td><td>The window closes Friday 23:59 WAT, the end of the week being estimated. Using any public source is allowed and is the point: the subnet pays for the fastest accurate synthesis.</td></tr>
+<tr><td>Validator weight copying</td><td>Commit-reveal for weights (commit_reveal_weights_enabled, on by default for new subnets) raises the cost: a copier can only copy weights after they are revealed, a tempo late.</td></tr>
+<tr><td>Lazy or dishonest validators</td><td>Scores are fully determined by public data and open code, so honest validators agree exactly. Under the usual assumption that no validator controls a majority of stake, a validator that deviates loses consensus under Yuma; a majority could change the result.</td></tr>
+<tr><td>Faking the ground truth</td><td>Truth is the regulator's own file, checked against its own totals, and scored only when a stake-weighted majority of validators publish the same file hash.</td></tr>
+</table>
+
+<h3>5.6 Weekly truth, steady emissions</h3>
+<ul>
+<li>Weights change only when a new week is scored. Validators resubmit the same weights on Bittensor's normal schedule so they stay active (the default activity cutoff is 5,000 blocks, about 16.7 hours).</li>
+<li><b>Immunity and pruning:</b> on testnet immunity stays at the default (4,096 blocks, about 13.7 hours); the subnet is below its UID capacity, so no new miner is pruned before its first score. Before mainnet, immunity is raised to cover the first score (2 to 3 weeks), and UID squatting is made costly by the collateral lock on registration.</li>
+<li><b>Replay mode for testing:</b> the 99 archived weeks (3 January 2025 to 20 November 2026) can be replayed at speed, one week per tempo, to exercise the full commit, timelock reveal, score and weight loop on localnet and testnet. Replay only tests the machinery, since history is public. Live mode scores only weeks SEC has not yet published.</li>
+</ul>
+
+<h2>6. Technical architecture</h2>
+<ul>
+<li><b>Miner:</b> forecasting model → forecast file → encrypt with a fresh key → pin the ciphertext to IPFS → one on-chain commitment with the CID and the timelock-sealed key. A reference miner is included: it keeps the last published yield and projects size from each fund's 12-week median growth, the model backtested in Appendix A.</li>
+<li><b>Validator:</b> SEC fetcher and parser → data manifest → fetches and pins committed ciphertexts during the window → opens them after the drand round → checks reveal rounds and files → scorer → sets weights with commit-reveal.</li>
+<li><b>Publisher:</b> builds the consensus nowcast each week → public page on afriradar.com and a field in the AfriRadar API.</li>
+<li><b>Stack:</b> Python 3.12, the bittensor SDK and btcli, openpyxl for the SEC files, IPFS for sealed forecasts, SQLite for validator state, Docker images for miner and validator. Open-source repository on GitHub with setup docs, the backtest script and the scorer's tests.</li>
+</ul>
+
+<h2>7. Bittensor integration plan</h2>
+<ol>
+<li>Run the full loop on a local chain (subtensor localnet): subnet registration and start, miner and validator registration, timelocked commitments, scoring and weight setting.</li>
+<li>Register the subnet on Bittensor testnet, start it, and run at least 3 miners and 3 validators, with at least two validators run by people outside the project. They will be named in Checkpoint #2. Publish the testnet NetUID.</li>
+<li>Hyperparameters: commit_reveal_weights_enabled on; collateral_lock_share above 0; recycle_or_burn set to burn; tempo and immunity at their defaults.</li>
+<li>Run replay mode on testnet for the demo, then live mode for real weeks before the final deadline.</li>
+</ol>
+
+<h2>8. Governance</h2>
+<p>Public repository; versioned scorer, with the version recorded in every data manifest; any change to the scorer or hyperparameters announced in the repository one week before it takes effect. The owner key moves to a multisig before any mainnet launch.</p>
+
+<h2>9. Existing work, team and related party</h2>
+<ul>
+<li><b>Team:</b> Oluwasogo Israel Ajala, Rising Technology, Kano. Built AfriRadar (afriradar.com), which has parsed every SEC weekly report since January 2025 (99 weeks, 222 funds in 9 categories), and runs a weekly yields email and a pay-per-call data API (x402). Ships live web and on-chain products. This is the builder's first subnet, built on the official bittensor SDK and btcli.</li>
+<li><b>Pre-existing work, disclosed:</b> the SEC parser is adapted from AfriRadar's pre-existing pipeline. Everything subnet-specific is new hackathon work: miner, validator, scoring, timelocked commitments, data manifest, replay mode, consensus nowcast and testnet deployment.</li>
+<li><b>Related party:</b> AfriRadar is the builder's own business and will be the nowcast's first distributor and customer. This is disclosed so judges and miners can weigh it.</li>
+</ul>
+
+<h2>10. Market and go-to-market</h2>
+<p>This is a niche business-to-business data product, not a share of the ₦7 trillion under management.</p>
+<ul>
+<li><b>Strongest buyer:</b> fund managers tracking competitor flows. The size nowcast is where the backtest shows an edge.</li>
+<li><b>Second buyer:</b> fintech savings apps that rank funds by yield for their savers.</li>
+<li><b>Beachhead:</b> 10 fund managers and 3 fintech apps, drawn from AfriRadar's list of 64 Nigerian fund managers. Plan: a free 8-week pilot of the nowcast in the first quarter of 2027, then paid licences at founding prices.</li>
+<li><b>Compliance:</b> data, not advice; no personalised recommendations; legal review before the paid launch.</li>
+</ul>
+
+<h3>10.1 Competition</h3>
+<table border="1" cellpadding="6">
+<tr><th>Alternative</th><th>What it gives</th><th>Why the nowcast wins</th></tr>
+<tr><td>SEC's raw weekly file</td><td>Official, free, complete</td><td>10 to 12 days late and a raw spreadsheet; the nowcast is cleaned, fund-level and early.</td></tr>
+<tr><td>Managers' own pages</td><td>Their own funds, often yields only</td><td>One fund at a time, inconsistent formats; the nowcast covers every fund on one basis.</td></tr>
+<tr><td>Global data terminals (Bloomberg, Refinitiv)</td><td>Broad market data at terminal prices</td><td>Not built around early Nigerian fund-level estimates; the nowcast is focused and cheap.</td></tr>
+</table>
+
+<h3>10.2 Bottom-up revenue (at about ₦1,500 to the dollar)</h3>
+<table border="1" cellpadding="6">
+<tr><th>Customer</th><th>Price</th><th>Beachhead (year 1)</th><th>Path to $100k a year</th></tr>
+<tr><td>Fund manager licence</td><td>₦75,000 a month (about $50)</td><td>10 = $6,000</td><td>50 = $30,000</td></tr>
+<tr><td>Fintech app feed</td><td>₦2.5m a year (about $1,670)</td><td>3 = $5,000</td><td>3 = $5,000</td></tr>
+<tr><td>API users</td><td>about $20 a month</td><td>0</td><td>200 = $48,000</td></tr>
+<tr><td>Enterprise</td><td>from ₦1.5m a month (about $1,000)</td><td>0</td><td>2 = $24,000</td></tr>
+<tr><td><b>Total</b></td><td></td><td><b>about $11,000</b></td><td><b>about $107,000</b></td></tr>
+</table>
+
+<h3>10.3 Unit economics</h3>
+<ul>
+<li><b>Costs:</b> SEC data is free; the site and API run on Cloudflare's free tier; the owner's validator and the publisher run on small cloud servers. Running costs are under $1,000 a year, so one or two manager licences cover them (builder time excluded).</li>
+<li><b>Revenue use:</b> part of net revenue buys the subnet's token on the open market, so miners earn from real customers and not only from emissions.</li>
+</ul>
+
+<h2>11. Risks and mitigations</h2>
+<table border="1" cellpadding="6">
+<tr><th>Risk</th><th>Mitigation</th></tr>
+<tr><td>The yield baseline is hard to beat</td><td>Size leads (60% of the score); yield stays as the hard target; every backtest is published.</td></tr>
+<tr><td>Selective reveal</td><td>Timelock-sealed keys on a fixed reveal round; no miner reveal step; -1 for a late round or missing ciphertext.</td></tr>
+<tr><td>Sybil hotkeys</td><td>Registration price with locked collateral, about 104 targets a week, shrinking rolling score, linear weights.</td></tr>
+<tr><td>Validator centralisation</td><td>At least two independent validators on testnet; a week is scored only on a stake-weighted majority file hash (at least 3 of 5 validators by mainnet); open parser and data manifests.</td></tr>
+<tr><td>SEC delays or skips a week</td><td>Recover from the next report's previous-week columns, or void the week for everyone.</td></tr>
+<tr><td>Look-ahead or leaked data</td><td>Cutoff at the end of the week; data manifests record exactly which file and parser produced each label.</td></tr>
+<tr><td>A miner with early access to the SEC file</td><td>Such a miner can win: the commitment proves when a forecast was made, not what data it used. The subnet rewards information, and the manifest records the label, not the miner's inputs. This is an honest boundary of any forecasting subnet.</td></tr>
+</table>
+
+<h2>12. Roadmap (aligned to the hackathon checkpoints)</h2>
+<table border="1" cellpadding="6">
+<tr><th>Dates (2026 to 2027)</th><th>Milestone</th></tr>
+<tr><td>6 Dec</td><td>Proposal (this document).</td></tr>
+<tr><td>7 to 12 Dec</td><td>Public repository; SEC parser module; scorer with unit tests; backtest script; miner and validator with timelocked commitments on localnet.</td></tr>
+<tr><td>13 to 22 Dec (Checkpoint #2)</td><td>Working prototype: replay mode over all 99 weeks; reward-curve simulation; subnet registered on testnet with its NetUID; first live week submitted (week ending 19 December).</td></tr>
+<tr><td>3 to 11 Jan</td><td>Live scoring on testnet as SEC publishes the December weeks; independent validators running; nowcast page on afriradar.com; documentation, demo video and pitch.</td></tr>
+<tr><td>12 Jan</td><td>Final submission.</td></tr>
+<tr><td>After the hackathon</td><td>Pilot with the beachhead customers; other SEC fund categories; path to mainnet.</td></tr>
+</table>
+
+<h2>Appendix A. Backtest</h2>
+<p>Data: SEC weekly reports via AfriRadar, 99 weeks (3 January 2025 to 20 November 2026), all money market funds, rows the parser flagged excluded. Each fund-week is forecast from the week W-2 file (the last published week at the cutoff), with at least 13 weeks of history. Skill is the difference form in section 5.4, clipped to between -1 and 1. The baseline scores 0 by construction.</p>
+<table border="1" cellpadding="6">
+<tr><th>Target</th><th>Model</th><th>Fund-weeks</th><th>Mean skill</th><th>Median skill</th><th>Beat the baseline</th></tr>
+<tr><td>Size</td><td>12-week median growth, projected 2 weeks</td><td>3,484</td><td>+0.05</td><td>+0.19</td><td>62%</td></tr>
+<tr><td>Size</td><td>4-week mean growth, projected 2 weeks</td><td>3,484</td><td>-0.09</td><td>+0.04</td><td>52%</td></tr>
+<tr><td>Yield</td><td>4-week average</td><td>3,348</td><td>-0.17</td><td>-0.06</td><td>44%</td></tr>
+<tr><td>Yield</td><td>8-week linear trend</td><td>3,163</td><td>-0.25</td><td>-0.19</td><td>34%</td></tr>
+<tr><td>Yield</td><td>Common drift across funds</td><td>3,483</td><td>-0.12</td><td>0.00</td><td>28%</td></tr>
+</table>
+<p><b>Reading:</b> a simple size model beats the last published figures in most fund-weeks, so the flow nowcast has a real, measurable edge. No simple yield model beats persistence, which is why yield is the hard target where miners must bring better information or better models. A miner that only runs the reference model earns a small positive score; the subnet exists to find miners who do better.</p>
+
+<h2>Appendix B. Data manifest fields</h2>
+<p>For every scored week: week ID; SEC file URL and SHA-256; parser version and commit; label file SHA-256; list of funds scored and funds excluded with the reason; scorer version; the commitment, CID and reveal round accepted for each miner.</p>
+
+</body></html>
