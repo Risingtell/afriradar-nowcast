@@ -1,20 +1,88 @@
 # AfriRadar Nowcast
 
-A Bittensor subnet where miners nowcast the size and week-to-date yield of every Nigerian money
-market fund for the week that just ended, two weeks before the regulator publishes it. Validators
-score each forecast against SEC Nigeria's own weekly report and pay only for skill above the last
-published figures.
+A Bittensor subnet that tells Nigerian savers and fund managers where money market funds stand
+**two weeks before the regulator publishes it.**
 
-Work in progress for the 2026 Bittensor Global Hackathon (Track 1, Build a Subnet).
+Nigeria's 52 money market funds hold about 7 trillion naira for nearly a million people. SEC Nigeria
+publishes each fund's size and yield once a week, but the file for a week arrives 10 to 12 days late.
+On this subnet, miners forecast every fund's size and week-to-date yield for the week that just
+ended. When SEC's file lands, validators score each forecast against it and pay only for skill
+above the obvious guess, which is "same as the last published week".
 
-## Run the tests and the replay
+Built for the 2026 Bittensor Global Hackathon, Track 1 (Build a Subnet).
+
+## How a week works
+
+1. **Miners forecast.** Before Friday 23:59 (Lagos time) a miner writes its forecast for every fund,
+   encrypts it with a fresh key and posts two records on chain: the file's content address (IPFS CID)
+   in the clear, and the file key in a timelocked record set to the first drand round after the
+   cutoff. Nobody, not even the miner, can open the key early, and the chain opens it on its own, so
+   a miner can neither copy others nor hold its own forecast back.
+2. **Validators collect and open.** Validators fetch each file during the window and keep a copy.
+   Right after the cutoff the chain reveals the keys and validators open every file.
+3. **SEC publishes, validators score.** The subnet owner's job reads SEC's new weekly report, adds it
+   to `data/labels.json` and posts the week's fingerprint on chain (SEC file hash, parser version,
+   label hash). That block fixes when the week became public, which fixes the baseline for every
+   later week. Anyone can re-derive a week's label from SEC's own file with `python -m nowcast verify`.
+4. **Weights.** Each week's score is skill against the baseline, clipped to [-1, 1]: 60% fund size,
+   40% yield. A missing or unopenable forecast scores -1. Weights follow an 8-week rolling score;
+   new miners with complete forecasts share a 5% probation pool; weight nobody earned goes to the
+   owner hotkey and is burned.
+
+## Evidence: 96 weeks replayed on real SEC data
+
+`python -m nowcast.replay` runs the full mechanism over every SEC weekly report since January 2025:
+
+| Miner | Mean weekly score | Weeks beating the baseline | Mean weight |
+|---|---|---|---|
+| insider (stands in for better information) | +0.695 | 100% | 82.7% |
+| reference model (`nowcast/models.py`) | +0.041 | 73% | 5.2% |
+| withholder (skips 30% of weeks) | -0.030 | 57% | 8.8% |
+| late joiner | +0.014 | 62% | 1.3% |
+| noisy, stale and five sybils | below -0.19 | 0 to 8% | 0% |
+
+Better information wins most of the weight, copying the baseline earns nothing, and noise is paid
+nothing. A six-week run on an in-memory chain (`tests/test_loop.py`) checks the cheats end to end:
+withholding, posting late, a wrong reveal round and re-posting another miner's file all score -1 every
+week.
+
+## Run it
 
 ```
 python -m venv .venv
-.venv/Scripts/python -m pip install -e .[test]     # Linux/macOS: .venv/bin/python
-.venv/Scripts/python -m pytest -q
-.venv/Scripts/python -m nowcast.replay
+.venv/bin/python -m pip install -e ".[test]"        # Windows: .venv\Scripts\python
+.venv/bin/python -m pytest -q                        # 58 tests
+.venv/bin/python -m nowcast.replay                   # the table above
 ```
 
-`data/labels.json` holds the money market targets from every SEC weekly report since 3 January 2025,
-parsed by `nowcast/sec.py` with each file checked against its SHA-256.
+On a Bittensor network (Linux or macOS; `pip install -e ".[chain]"`):
+
+```
+python -m nowcast mine     --netuid N --wallet W --files-dir out --url-base https://your.host/out
+python -m nowcast validate --netuid N --wallet W
+python -m nowcast publish  --netuid N --wallet OWNER       # subnet owner only
+python -m nowcast status   --netuid N
+```
+
+`.github/workflows/subnet.yml` runs the owner job, a reference miner and a validator on GitHub's
+free runners once the repository variable `NETUID` and the wallet secrets are set.
+
+## Layout
+
+| Path | What it does |
+|---|---|
+| `nowcast/sec.py` | Parser for SEC Nigeria's weekly NAV workbook |
+| `nowcast/labels.py`, `dataset.py` | Weekly targets and their fingerprints; `data/labels.json` |
+| `nowcast/weeks.py` | Week calendar, cutoffs and drand rounds |
+| `nowcast/seal.py`, `forecast.py` | Sealed forecast files and on-chain record formats |
+| `nowcast/scoring.py`, `models.py` | Skill scores, rolling scores, weights, reference model |
+| `nowcast/miner.py`, `validator.py` | The miner and the validator |
+| `nowcast/live.py` | Owner job and on-chain week dating |
+| `nowcast/chain.py`, `store.py` | Bittensor SDK adapter and a hardened file fetcher |
+| `nowcast/replay.py` | The 96-week replay |
+
+## Data and licence
+
+Targets come from SEC Nigeria's public weekly reports; each file is checked against its SHA-256.
+Code under the MIT licence. Part of [AfriRadar](https://www.afriradar.com), which tracks African
+investment funds.

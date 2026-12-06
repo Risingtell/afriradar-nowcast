@@ -194,8 +194,13 @@ class ForecastTest(Base):
     def test_deep_nesting_inside_the_size_limit(self):
         blob = self.doc('{"a":%s1%s}' % ("[" * 30000, "]" * 30000))
         self.assertLess(len(blob), forecast.MAX_BYTES)  # reaches json.loads, not the size check
-        with self.assertRaises(forecast.ForecastError):
-            forecast.parse(blob, netuid=5, week=WEEK, hotkey="h")
+        # Windows Python hits its recursion limit (RecursionError, turned into ForecastError); Linux
+        # Python 3.14 parses it and the nested list is simply not a target. Either way, nothing escapes.
+        try:
+            out = forecast.parse(blob, netuid=5, week=WEEK, hotkey="h")
+        except forecast.ForecastError:
+            return
+        self.assertEqual(out, {})
 
 
 class ValidatorTest(Base):
