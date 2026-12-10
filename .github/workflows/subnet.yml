@@ -12,9 +12,10 @@ name: subnet
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # validator every three hours (weights well inside the 5000-block activity cutoff)
-    - cron: "5 9,15 * * 5"   # Friday: reference miner, twice, hours before the 22:59 UTC cutoff
-    - cron: "40 6 * * 1-5"   # weekdays: owner checks SEC for a new weekly report
+    # GitHub drops many scheduled runs (gaps of 14 hours seen on 10 Dec 2026), so each job asks often.
+    - cron: "17 * * * *"          # validator (weights must land inside the 5000-block activity cutoff)
+    - cron: "5 9,13,17 * * 4,5"   # Thursday and Friday: reference miner, before Friday's 22:59 UTC cutoff
+    - cron: "40 6,10,14 * * 1-5"  # weekdays: owner checks SEC for a new weekly report
   workflow_dispatch:
     inputs:
       job:
@@ -49,8 +50,8 @@ jobs:
         id: job
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "name=${{ inputs.job }}" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "5 9,15 * * 5" ]; then echo "name=mine" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "40 6 * * 1-5" ]; then echo "name=publish" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "5 9,13,17 * * 4,5" ]; then echo "name=mine" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "40 6,10,14 * * 1-5" ]; then echo "name=publish" >> "$GITHUB_OUTPUT"
           else echo "name=validate" >> "$GITHUB_OUTPUT"; fi
 
       - name: Wallets
