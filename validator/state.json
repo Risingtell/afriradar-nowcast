@@ -4,9 +4,19 @@
   "2026-11-20": {},
   "2026-11-27": {},
   "2026-12-04": {},
-  "2026-12-11": {}
+  "2026-12-11": {
+   "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD": {
+    "block": 8630165,
+    "cid": "bafkreifui4lhhkmwd6fcploredh4idqg6ueofvklnaojiwur6qftvyx2um",
+    "reveal_round": 34742193,
+    "status": "pending",
+    "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreifui4lhhkmwd6fcploredh4idqg6ueofvklnaojiwur6qftvyx2um"
+   }
+  }
  },
- "first": {},
+ "first": {
+  "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD": "2026-12-11"
+ },
  "manifests": {
   "2026-11-27": {
    "at": 1796904336.0,
