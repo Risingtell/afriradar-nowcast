@@ -2,7 +2,8 @@
 # validator. Testnet keys only (they hold test TAO with no value); they come from repository secrets.
 #
 # Repository variable: NETUID. Secrets, per role (OWNER, MINER, VALIDATOR): <ROLE>_COLDKEY, <ROLE>_COLDKEYPUB,
-# <ROLE>_HOTKEY (the keyfile contents) and, if that coldkey is encrypted, <ROLE>_COLDKEY_PASSWORD
+# <ROLE>_HOTKEY (the keyfile contents; COLDKEY as base64 because an encrypted keyfile is binary:
+# `base64 -w0 coldkey | gh secret set <ROLE>_COLDKEY`) and, if that coldkey is encrypted, <ROLE>_COLDKEY_PASSWORD
 # (passed as BT_WALLET_PASSWORD, which the SDK reads in plain text before anything else).
 # Commitments are signed by the coldkey (Commitments.set_commitment_to), weights by the hotkey.
 # State (validator record, sealed forecast files) lives on the `ops` branch; new SEC weeks are
@@ -69,7 +70,7 @@ jobs:
             up=$(echo "$role" | tr a-z A-Z)
             dir="$HOME/.bittensor/wallets/nowcast_$role"
             mkdir -p "$dir/hotkeys"
-            printenv "${up}_COLDKEY" > "$dir/coldkey"
+            printenv "${up}_COLDKEY" | base64 -d > "$dir/coldkey"   # encrypted keyfiles are binary; secrets must be text
             printenv "${up}_COLDKEYPUB" > "$dir/coldkeypub.txt"
             printenv "${up}_HOTKEY" > "$dir/hotkeys/default"
           done
