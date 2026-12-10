@@ -148,19 +148,48 @@ class BittensorChain:
             raise RuntimeError(f"commitment failed: {result.error}")
 
     def read_channel(self, netuid: int, hotkey: str, channel: int) -> Channel:
-        record = self.sub.read("channel_commitment", netuid=netuid, mechid=0, channel=channel, hotkey_ss58=hotkey)
-        if record is None:
-            return Channel()
-        sealed_round = _timelock_round(record.fields)
-        block = int(record.block) or None
-        data = None if sealed_round is not None or block is None else record.data
-        revealed = [(int(r["block"]), str(r["data"])) for r in record.revealed or []]
-        return Channel(block, data, sealed_round, revealed)
+        # Read from storage, not through the SDK's "channel_commitment" read: SDK 11.3.8 raises on every
+        # plain record over 128 bytes (its transport returns the text, its decoder expects hex).
+        key = [netuid, hotkey, channel]  # mechanism 0: the storage index is the netuid
+        items = self.bt.storage.Commitments
+        return channel_from_storage(self.sub.query(items.ChannelCommitmentOf, key),
+                                    self.sub.query(items.ChannelRevealedCommitments, key))
 
     def set_weights(self, wallet, netuid: int, uids: list[int], values: list[float]) -> None:
         result = self.sub.execute(self.bt.SetWeights(netuid=netuid, uids=uids, weights=values), wallet)
         if not result.success:
             raise RuntimeError(f"set_weights failed: {result.error}")
+
+
+def _text(value) -> str:
+    """Bytes as the transport renders them (text when they are UTF-8, else 0x-hex) back to text. The
+    content is whatever a miner chose to commit, so this never raises."""
+    if isinstance(value, str):
+        if not value.startswith("0x"):
+            return value
+        try:
+            value = bytes.fromhex(value[2:])
+        except ValueError:
+            return value
+    if isinstance(value, (list, tuple)):
+        try:
+            value = bytes(value)
+        except (TypeError, ValueError):
+            return ""
+    return bytes(value).decode("utf-8", "replace") if isinstance(value, (bytes, bytearray)) else ""
+
+
+def channel_from_storage(record, reveals) -> Channel:
+    """A Channel from the raw ChannelCommitmentOf and ChannelRevealedCommitments values."""
+    record = record if isinstance(record, dict) else {}
+    fields = list((record.get("info") or {}).get("fields") or [])
+    block = int(record.get("block") or 0) or None
+    sealed_round = _timelock_round(fields)
+    data = None
+    if block is not None and sealed_round is None:
+        data = "".join(_text(value) for entry in fields if isinstance(entry, dict)
+                       for variant, value in entry.items() if variant.startswith("Raw") or variant == "BigRaw")
+    return Channel(block, data, sealed_round, [(int(at), _text(text)) for text, at in reveals or []])
 
 
 def _timelock_round(fields: list) -> int | None:

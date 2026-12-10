@@ -66,6 +66,7 @@ class Validator:
         self.state = self._load()
         self._fetch_end = math.inf
         self._now = time.time()
+        self._read_errors: list[str] = []
 
     # state
     def _load(self) -> dict:
@@ -84,6 +85,15 @@ class Validator:
         # permit, so permits say nothing; a hotkey that never commits a forecast is simply never scored.
         owner = self.chain.owner_hotkey(self.netuid)
         return [n for n in self.chain.metagraph(self.netuid) if n.hotkey not in (owner, self.hotkey)]
+
+    def _read(self, hotkey: str, channel: int):
+        """One miner's channel, or None when it cannot be read: noted, tried again next run, and never
+        a reason to stop reading the other miners."""
+        try:
+            return self.chain.read_channel(self.netuid, hotkey, channel)
+        except Exception as exc:
+            self._read_errors.append(f"read {hotkey[:12]} channel {channel}: {type(exc).__name__}: {exc}"[:300])
+            return None
 
     def _fetch(self, entry: dict, cutoff: float) -> bytes:
         """The entry's file. FetchDeferred when the run's budget is spent (nothing recorded);
@@ -110,8 +120,8 @@ class Validator:
         deadline = weeks.cutoff(week).timestamp()
         entries = self.state["entries"].setdefault(week, {})
         for n in self.miners():
-            ch = self.chain.read_channel(self.netuid, n.hotkey, seal.file_channel(week))
-            if not isinstance(ch.data, str) or ch.block is None:
+            ch = self._read(n.hotkey, seal.file_channel(week))
+            if ch is None or not isinstance(ch.data, str) or ch.block is None:
                 continue
             try:
                 parsed = seal.parse_file_commitment(ch.data)
@@ -132,8 +142,8 @@ class Validator:
             if first is None or week < first:
                 self.state["first"][n.hotkey] = week
             if entry["status"] == "pending":
-                kc = self.chain.read_channel(self.netuid, n.hotkey, seal.key_channel(week))
-                if kc.reveal_round is not None:
+                kc = self._read(n.hotkey, seal.key_channel(week))
+                if kc is not None and kc.reveal_round is not None:
                     entry["reveal_round"] = kc.reveal_round
                 if entry.get("attempts") and self._now - entry.get("tried_at", 0) < PREFETCH_BACKOFF_SECONDS:
                     continue  # failed recently: a dead or dripping link must not eat every run's budget
@@ -155,7 +165,9 @@ class Validator:
             if seen is not None and not weeks.reveal_round_ok(week, seen):
                 entry["status"] = "wrong reveal round"
                 continue
-            kc = self.chain.read_channel(self.netuid, hotkey, seal.key_channel(week))
+            kc = self._read(hotkey, seal.key_channel(week))
+            if kc is None:
+                continue  # unreadable now is not the same as withheld: decided on a later run
             key = _revealed_key(kc.revealed, week, entry["cid"])
             if key is None:
                 if give_up:
@@ -250,6 +262,7 @@ class Validator:
         self._now = now
         self._fetch_end = time.monotonic() + FETCH_BUDGET_SECONDS
         open_week = weeks.current_week(dt_from(now))
+        self._read_errors = []
         report = {"collected": [], "scored": [], "errors": []}
         for back in range(LOOKBACK_WEEKS, -1, -1):  # closed weeks first: their files decide scores
             week = weeks.shift(open_week, -back)
@@ -262,6 +275,7 @@ class Validator:
             except Exception as exc:
                 report["errors"].append(f"collect {week}: {type(exc).__name__}: {exc}")
             self.save()
+        report["errors"] += self._read_errors
         for back in range(0, SCORE_LOOKBACK_WEEKS + 1):
             week = weeks.shift(open_week, -back)
             try:

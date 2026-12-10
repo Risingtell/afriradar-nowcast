@@ -51,7 +51,7 @@ week.
 ```
 python -m venv .venv
 .venv/bin/python -m pip install -e ".[test]"        # Windows: .venv\Scripts\python
-.venv/bin/python -m pytest -q                        # 62 tests
+.venv/bin/python -m pytest -q                        # 69 tests
 .venv/bin/python -m nowcast.replay                   # the table above
 ```
 
