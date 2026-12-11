@@ -13,6 +13,7 @@ name: subnet
 on:
   schedule:
     # GitHub drops many scheduled runs (gaps of 14 hours seen on 10 Dec 2026), so each job asks often.
+    # timer/ starts the same jobs at the same times from outside; change both together.
     - cron: "17 * * * *"          # validator (weights must land inside the 5000-block activity cutoff)
     - cron: "5 9,13,17 * * 4,5"   # Thursday and Friday: reference miner, before Friday's 22:59 UTC cutoff
     - cron: "40 6,10,14 * * 1-5"  # weekdays: owner checks SEC for a new weekly report

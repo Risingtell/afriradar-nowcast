@@ -1,0 +1,21 @@
+# Starts the jobs in .github/workflows/subnet.yml on time. Deploy: see README.md in this folder.
+name = "nowcast-timer"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+REPO = "Risingtell/afriradar-nowcast"
+WORKFLOW = "subnet.yml"
+REF = "main"
+
+[[durable_objects.bindings]]
+name = "TIMER"
+class_name = "Timer"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Timer"]
+
+[observability]
+enabled = true
