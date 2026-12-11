@@ -5,6 +5,7 @@ __pycache__/
 data/replay/*
 !data/replay/summary.json
 data/cache/
+data/validator/
 wallets/
 *.mnemonic
 .env

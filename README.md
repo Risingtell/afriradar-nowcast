@@ -74,6 +74,8 @@ python -m nowcast publish  --netuid N --wallet OWNER       # subnet owner only
 python -m nowcast status   --netuid N
 ```
 
+To validate on testnet subnet 696, follow [docs/VALIDATOR.md](docs/VALIDATOR.md) (about ten minutes).
+
 `.github/workflows/subnet.yml` runs the owner job, a reference miner and a validator on GitHub's
 free runners once the repository variable `NETUID` and the wallet secrets are set.
 
