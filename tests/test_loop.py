@@ -108,8 +108,9 @@ class WeeklyLoopTest(unittest.TestCase):
         self.assertEqual(scored, played[:4])
         scores = v.state["scores"]
         for week in scored:
-            for cheat in ("withholder", "late", "wrong-round", "copycat"):
+            for cheat in ("withholder", "wrong-round", "copycat"):
                 self.assertEqual(scores[cheat][week], -1.0, (cheat, week))
+            self.assertNotIn("late", scores)  # never on time, so it never joined: no score and no weight
             self.assertGreater(scores["insider"][week], 0.5)
             self.assertGreater(scores["insider"][week], scores["honest"][week])
 

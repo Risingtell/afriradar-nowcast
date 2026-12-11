@@ -88,5 +88,31 @@ class UnreadableMiner(Base):
         self.assertEqual(v.state["entries"][WEEK]["honest"]["status"], "ok")
 
 
+class LateJoiner(Base):
+    def test_first_post_after_the_cutoff_costs_nothing(self):
+        """Found by an outside reviewer on 11 Dec 2026: a miner whose first post missed the cutoff was
+        scored -1 for that week and so lost its probation."""
+        chain = self.chain()
+        cutoff = weeks.cutoff(WEEK).timestamp()
+        chain.advance_to(cutoff + 1800)
+        self.honest(chain, WEEK, cutoff - 60)  # built for WEEK but lands on chain half an hour late
+        v = self.validator(chain)
+        v.tick(cutoff + 2400)
+        self.assertEqual(v.state["entries"][WEEK]["honest"]["status"], "late")
+        self.assertNotIn("honest", v.state["first"])
+        following = weeks.shift(WEEK, 1)
+        close = weeks.cutoff(following).timestamp()
+        chain.advance_to(close - 7200)
+        self.honest(chain, following, close - 7200)
+        v.tick(close - 3600)
+        self.assertEqual(v.state["first"]["honest"], following)
+        end = close + 40 * 86400
+        chain.advance_to(close + 3600)
+        v.tick(close + 3600)
+        self.assertIn("honest", v.weights({"honest"}))  # on probation, not locked out
+        v.score(WEEK, end)
+        self.assertNotIn(WEEK, v.state["scores"].get("honest", {}))
+
+
 if __name__ == "__main__":
     unittest.main()

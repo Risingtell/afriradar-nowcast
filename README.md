@@ -17,7 +17,8 @@ Built for the 2026 Bittensor Global Hackathon, Track 1 (Build a Subnet).
    encrypts it with a fresh key and posts two records on chain: the file's content address (IPFS CID)
    in the clear, and the file key in a timelocked record set to the first drand round after the
    cutoff. Nobody, not even the miner, can open the key early, and the chain opens it on its own, so
-   a miner can neither copy others nor hold its own forecast back.
+   a miner can neither copy others nor hold its own forecast back. A key posted in the clear is not
+   accepted: the forecast scores -1.
 2. **Validators collect and open.** Validators fetch each file during the window and keep a copy.
    Right after the cutoff the chain reveals the keys and validators open every file.
 3. **SEC publishes, validators score.** The subnet owner's job reads SEC's new weekly report, adds it
@@ -29,29 +30,38 @@ Built for the 2026 Bittensor Global Hackathon, Track 1 (Build a Subnet).
    new miners with complete forecasts share a 5% probation pool; weight nobody earned goes to the
    owner hotkey and is burned.
 
-## Evidence: 96 weeks replayed on real SEC data
+## Live on testnet: subnet 696
 
-`python -m nowcast.replay` runs the full mechanism over every SEC weekly report since January 2025:
+The subnet is live on Bittensor testnet: the owner job has published SEC's week of 27 November
+2026 as an on-chain manifest, and the reference miner's forecast of 52 funds for the week of 11 December is
+sealed on chain (file record in channel 12, timelocked key in channel 13). `python -m nowcast status
+--netuid 696` shows the current state. Because SEC publishes 10 to 12 days late, a live week is scored
+about two weeks after it closes; until then the scoring evidence is the replay below.
+
+## Evidence: 97 weeks replayed on real SEC data
+
+`python -m nowcast.replay` runs the full mechanism over every SEC weekly report from
+24 January 2025 to 27 November 2026 (output: `data/replay/summary.json`):
 
 | Miner | Mean weekly score | Weeks beating the baseline | Mean weight |
 |---|---|---|---|
-| insider (stands in for better information) | +0.695 | 100% | 82.7% |
-| reference model (`nowcast/models.py`) | +0.041 | 73% | 5.2% |
-| withholder (skips 30% of weeks) | -0.030 | 57% | 8.8% |
-| late joiner | +0.014 | 62% | 1.3% |
-| noisy, stale and five sybils | below -0.19 | 0 to 8% | 0% |
+| insider (stands in for better information) | +0.693 | 100% | 82.5% |
+| reference model (`nowcast/models.py`) | +0.041 | 73% | 5.1% |
+| withholder (skips 30% of weeks) | -0.024 | 58% | 9.0% |
+| late joiner | +0.014 | 63% | 1.3% |
+| noisy, stale and five sybils | -0.20 or below | 0 to 8% | 0% |
 
 Better information wins most of the weight, copying the baseline earns nothing, and noise is paid
 nothing. A six-week run on an in-memory chain (`tests/test_loop.py`) checks the cheats end to end:
-withholding, posting late, a wrong reveal round and re-posting another miner's file all score -1 every
-week.
+withholding, a wrong reveal round and re-posting another miner's file score -1 every week, and a miner
+that only ever posts late never earns any weight.
 
 ## Run it
 
 ```
 python -m venv .venv
 .venv/bin/python -m pip install -e ".[test]"        # Windows: .venv\Scripts\python
-.venv/bin/python -m pytest -q                        # 69 tests
+.venv/bin/python -m pytest -q                        # 70 tests
 .venv/bin/python -m nowcast.replay                   # the table above
 ```
 
@@ -79,7 +89,7 @@ free runners once the repository variable `NETUID` and the wallet secrets are se
 | `nowcast/miner.py`, `validator.py` | The miner and the validator |
 | `nowcast/live.py` | Owner job and on-chain week dating |
 | `nowcast/chain.py`, `store.py` | Bittensor SDK adapter and a hardened file fetcher |
-| `nowcast/replay.py` | The 96-week replay |
+| `nowcast/replay.py` | The 97-week replay |
 
 ## Data and licence
 

@@ -1,0 +1,89 @@
+{
+  "summary": {
+    "baseline": {
+      "weeks_scored": 97,
+      "mean_week_score": 0.0,
+      "beat_baseline_share": 0.0,
+      "mean_weight": 0.0001
+    },
+    "reference": {
+      "weeks_scored": 97,
+      "mean_week_score": 0.0412,
+      "beat_baseline_share": 0.732,
+      "mean_weight": 0.0514
+    },
+    "noisy": {
+      "weeks_scored": 97,
+      "mean_week_score": -0.1999,
+      "beat_baseline_share": 0.082,
+      "mean_weight": 0.0001
+    },
+    "insider": {
+      "weeks_scored": 97,
+      "mean_week_score": 0.6934,
+      "beat_baseline_share": 1.0,
+      "mean_weight": 0.8253
+    },
+    "stale": {
+      "weeks_scored": 97,
+      "mean_week_score": -0.2867,
+      "beat_baseline_share": 0.0,
+      "mean_weight": 0.0001
+    },
+    "withholder": {
+      "weeks_scored": 97,
+      "mean_week_score": -0.0237,
+      "beat_baseline_share": 0.577,
+      "mean_weight": 0.0899
+    },
+    "late": {
+      "weeks_scored": 49,
+      "mean_week_score": 0.0142,
+      "beat_baseline_share": 0.633,
+      "mean_weight": 0.013
+    },
+    "sybil-1": {
+      "weeks_scored": 97,
+      "mean_week_score": -0.4009,
+      "beat_baseline_share": 0.0,
+      "mean_weight": 0.0001
+    },
+    "sybil-2": {
+      "weeks_scored": 97,
+      "mean_week_score": -0.3852,
+      "beat_baseline_share": 0.0,
+      "mean_weight": 0.0001
+    },
+    "sybil-3": {
+      "weeks_scored": 97,
+      "mean_week_score": -0.3925,
+      "beat_baseline_share": 0.0,
+      "mean_weight": 0.0001
+    },
+    "sybil-4": {
+      "weeks_scored": 97,
+      "mean_week_score": -0.3938,
+      "beat_baseline_share": 0.0,
+      "mean_weight": 0.0001
+    },
+    "sybil-5": {
+      "weeks_scored": 97,
+      "mean_week_score": -0.375,
+      "beat_baseline_share": 0.0,
+      "mean_weight": 0.0001
+    },
+    "owner": {
+      "weeks_scored": 0,
+      "mean_week_score": null,
+      "beat_baseline_share": null,
+      "mean_weight": 0.0196
+    }
+  },
+  "late_start": "2025-12-26",
+  "weeks": {
+    "count": 97,
+    "first": "2025-01-24",
+    "last": "2026-11-27"
+  },
+  "seed": 7
+}

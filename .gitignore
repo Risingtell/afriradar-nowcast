@@ -2,7 +2,8 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-data/replay/
+data/replay/*
+!data/replay/summary.json
 data/cache/
 wallets/
 *.mnemonic

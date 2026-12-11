@@ -138,8 +138,10 @@ class Validator:
             else:
                 entry = {"cid": parsed["cid"], "url": parsed["url"], "block": ch.block, "status": "pending" if on_time else "late"}
                 entries[n.hotkey] = entry
+            # A miner joins with its first on-time forecast. Posting after the cutoff on the day it arrives
+            # must not cost it a -1 for a week it could not have entered, nor its probation.
             first = self.state["first"].get(n.hotkey)
-            if first is None or week < first:
+            if entry["status"] != "late" and (first is None or week < first):
                 self.state["first"][n.hotkey] = week
             if entry["status"] == "pending":
                 kc = self._read(n.hotkey, seal.key_channel(week))
