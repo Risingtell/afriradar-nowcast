@@ -32,11 +32,21 @@ Built for the 2026 Bittensor Global Hackathon, Track 1 (Build a Subnet).
 
 ## Live on testnet: subnet 696
 
-The subnet is live on Bittensor testnet: the owner job has published SEC's week of 27 November
-2026 as an on-chain manifest, and the reference miner's forecast of 52 funds for the week of 11 December is
-sealed on chain (file record in channel 12, timelocked key in channel 13). `python -m nowcast status
---netuid 696` shows the current state. Because SEC publishes 10 to 12 days late, a live week is scored
-about two weeks after it closes; until then the scoring evidence is the replay below.
+The subnet is live on Bittensor testnet, and every role runs on a timer with no laptop involved:
+
+- **Owner:** has published SEC's week of 27 November 2026 as an on-chain manifest.
+- **Reference miner:** sealed its forecast of 52 funds for the week of 11 December (file record in
+  channel 12, timelocked key in channel 13).
+- **Chain:** revealed that key by itself at drand round 34742193 (11 December, 22:59 UTC), with no action
+  from the miner.
+- **Validator:** opened the file, checked it against the on-chain CID and accepted all 52 forecasts. It
+  runs every hour, and the miner's forecast for 18 December is already sealed.
+
+`python -m nowcast status --netuid 696` shows the current state, and the validator's record is on the
+[`ops` branch](https://github.com/Risingtell/afriradar-nowcast/blob/ops/validator/state.json). Because SEC
+publishes 10 to 12 days late, a live week is scored about two weeks after it closes; until then the scoring
+evidence is the replay below. The jobs run on GitHub Actions, started on time by a small Cloudflare
+Worker ([`timer/`](timer/)).
 
 ## Evidence: 97 weeks replayed on real SEC data
 

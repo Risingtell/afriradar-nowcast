@@ -116,3 +116,33 @@ class LateJoiner(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WeightsTooSoon(Base):
+    class Refusing(FakeChain):
+        answer = ""
+
+        def set_weights(self, hotkey, netuid, uids, values):
+            raise RuntimeError(self.answer)
+
+    def run_with(self, answer):
+        chain = self.chain(self.Refusing)
+        chain.answer = answer
+        v = self.validator(chain)
+        v.state["complete"] = {"honest": [WEEK]}  # someone to weight, so the chain is asked
+        return v.tick(chain.genesis + 3600)
+
+    def test_weights_set_minutes_ago_by_another_run_is_not_an_error(self):
+        report = self.run_with(
+            "Weights on netuid 696 were last set 82 blocks ago; the rate limit is 100 blocks. Retry in ~18 blocks"
+        )
+        self.assertEqual(report["errors"], [])
+        self.assertIn("82 blocks", report["weights_skipped"])
+        self.assertEqual(self.run_with("Module error: SubtensorModule.SettingWeightsTooFast")["errors"], [])
+
+    def test_any_other_refusal_is_still_an_error(self):
+        for answer in ["429 Too Many Requests: rate limit exceeded", "set_weights failed: NotEnoughStake"]:
+            report = self.run_with(answer)
+            self.assertNotIn("weights_skipped", report)
+            self.assertEqual(len(report["errors"]), 1, answer)
+

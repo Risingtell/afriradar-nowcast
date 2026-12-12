@@ -289,9 +289,19 @@ class Validator:
         try:
             report["weights"] = self.push_weights()
         except Exception as exc:
-            report["errors"].append(f"weights: {type(exc).__name__}: {exc}")
+            if _too_soon(exc):  # another run set them minutes ago; they stand until the next run
+                report["weights_skipped"] = str(exc)[:300]
+            else:
+                report["errors"].append(f"weights: {type(exc).__name__}: {exc}")
         self.save()
         return report
+
+
+def _too_soon(exc: Exception) -> bool:
+    """The chain refused weights only because this validator set them under 100 blocks ago (the SDK says
+    "the rate limit is 100 blocks"; the runtime's own name is SettingWeightsTooFast)."""
+    text = str(exc).lower()  # not any "rate limit": a busy node saying so means the weights were NOT set
+    return ("last set" in text and "rate limit" in text) or "settingweightstoofast" in text.replace("_", "")
 
 
 def _revealed_key(revealed: list, week: str, file_cid: str) -> bytes | None:
