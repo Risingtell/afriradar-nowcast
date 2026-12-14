@@ -59,7 +59,9 @@ Worker ([`timer/`](timer/)).
 | reference model (`nowcast/models.py`) | +0.041 | 73% | 5.1% |
 | withholder (skips 30% of weeks) | -0.024 | 58% | 9.0% |
 | late joiner | +0.014 | 63% | 1.3% |
-| noisy, stale and five sybils | -0.20 or below | 0 to 8% | 0% |
+| noisy (reference model plus random error) | -0.200 | 8% | 0% |
+| stale (sends the week before the baseline) | -0.287 | 0% | 0% |
+| five sybils | -0.375 to -0.401 | 0% | 0% |
 
 Better information wins most of the weight, copying the baseline earns nothing, and noise is paid
 nothing. A six-week run on an in-memory chain (`tests/test_loop.py`) checks the cheats end to end:

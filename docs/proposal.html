@@ -51,6 +51,7 @@ Builder: Oluwasogo Israel Ajala, Rising Technology (Kano, Nigeria). Telegram @ri
 <li><b>The reveal round is fixed by the rules:</b> the sealed key must name the first drand round after the deadline (within a small published tolerance). A commitment naming a later round, or a forecast whose key has not opened by the scoring block, scores -1 on every target that week.</li>
 <li>Validators fetch and pin every committed CID during the window. After the reveal round anyone can read the key from the chain and open every file. There is no reveal step for the miner, so a miner cannot hold back a forecast that looks bad.</li>
 <li>A committed forecast whose ciphertext cannot be fetched by its CID, or that does not decrypt to a valid file, scores -1 on every target that week.</li>
+<li>A key posted in the clear is not accepted: the forecast scores -1. Only the timelocked key counts, so a miner can never choose whether to reveal.</li>
 <li>If the full forecast fits inside the timelocked commitment itself, the miner posts it directly and no separate file is needed. The size limit will be confirmed on testnet.</li>
 </ul>
 
