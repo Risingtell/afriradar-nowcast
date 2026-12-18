@@ -73,7 +73,7 @@ that only ever posts late never earns any weight.
 ```
 python -m venv .venv
 .venv/bin/python -m pip install -e ".[test]"        # Windows: .venv\Scripts\python
-.venv/bin/python -m pytest -q                        # 70 tests
+.venv/bin/python -m pytest -q                        # 72 tests
 .venv/bin/python -m nowcast.replay                   # the table above
 ```
 
