@@ -34,19 +34,23 @@ Built for the 2026 Bittensor Global Hackathon, Track 1 (Build a Subnet).
 
 The subnet is live on Bittensor testnet, and every role runs on a timer with no laptop involved:
 
-- **Owner:** has published SEC's week of 27 November 2026 as an on-chain manifest.
-- **Reference miner:** sealed its forecast of 52 funds for the week of 11 December (file record in
-  channel 12, timelocked key in channel 13).
-- **Chain:** revealed that key by itself at drand round 34742193 (11 December, 22:59 UTC), with no action
-  from the miner.
-- **Validator:** opened the file, checked it against the on-chain CID and accepted all 52 forecasts. It
-  runs every hour, and the miner's forecast for 18 December is already sealed.
+- **Owner:** has published SEC's weeks of 27 November, 4 December and 11 December 2026 as on-chain
+  manifests.
+- **Reference miner:** sealed its forecasts for the weeks of 11 December (52 funds) and 18 December
+  (53 funds), each as a file record plus a timelocked key.
+- **Chain:** revealed each key by itself at its drand round (34742193 for 11 December, 34943793 for
+  18 December), with no action from the miner.
+- **Validator:** opened both files, checked them against their on-chain CIDs and accepted every forecast.
+  It runs every hour.
+- **First live score:** SEC's file for the week of 11 December reached the owner's job on 21 December.
+  The validator scored the reference miner +0.035 for that week, a little better than the baseline, and
+  moved its weight from the 5% probation share to 100%, as the only miner with a positive rolling score.
 
 `python -m nowcast status --netuid 696` shows the current state, and the validator's record is on the
 [`ops` branch](https://github.com/Risingtell/afriradar-nowcast/blob/ops/validator/state.json). Because SEC
-publishes 10 to 12 days late, a live week is scored about two weeks after it closes; until then the scoring
-evidence is the replay below. The jobs run on GitHub Actions, started on time by a small Cloudflare
-Worker ([`timer/`](timer/)).
+publishes 10 to 12 days late, a live week is scored 10 to 12 days after it closes, so the replay below
+covers many more weeks than the live run so far. The jobs run on GitHub Actions, started on time by a
+small Cloudflare Worker ([`timer/`](timer/)).
 
 ## Evidence: 97 weeks replayed on real SEC data
 
