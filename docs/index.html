@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AfriRadar Nowcast · live on Bittensor testnet subnet 696</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23060c17%22/%3E%3Ccircle cx=%228%22 cy=%228%22 r=%224%22 fill=%22%231dbf8b%22/%3E%3C/svg%3E">
+<meta name="description" content="Where Nigeria's money market funds stand, about two weeks before SEC publishes: a Bittensor subnet's live forecasts, scores and weights.">
+<style>
+:root{--max:1280px;--pad:clamp(1.25rem,5vw,4.5rem);--sec:clamp(3.5rem,7vw,6.5rem);--night:#060c17;--ink:#0a1322;--emerald:#1dbf8b;--emerald-deep:#0b7a57;--paper:#f6f4ef;--white:#fff;--line:#e2ded5;--line-dark:rgba(255,255,255,.14);--slate:#566275;--mist:#9aa7ba;--up:#0b7a57;--down:#b42318;--blue:#257de0;--grid:#e7e7e7;--axis:#c2c2c2;--font:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);line-height:1.55}
+a{color:inherit;text-underline-offset:.2em}
+.band{padding:var(--sec) var(--pad)}
+.wrap{max-width:var(--max);margin:0 auto}
+.night{background:var(--night);color:var(--white)}
+.paper{background:var(--paper)}
+.white{background:var(--white)}
+.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.34em;text-transform:uppercase;margin:0 0 1.1rem;color:var(--emerald-deep)}
+.night .eyebrow{color:var(--emerald)}
+.display{font-weight:900;text-transform:uppercase;letter-spacing:-.025em;line-height:.92;margin:0}
+h1.display{font-size:clamp(2.75rem,8.5vw,7rem)}
+h2.display{font-size:clamp(2rem,5.2vw,4.25rem)}
+.lede{font-size:clamp(1.05rem,1.6vw,1.3rem);max-width:48rem;margin:1.6rem 0 0}
+.muted{color:var(--slate)}
+.night .lede,.night .muted{color:var(--mist)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));margin-top:clamp(2.5rem,5vw,4rem);border-top:1px solid var(--line)}
+.night .tiles{border-color:var(--line-dark)}
+.tile{padding:1.4rem 1.4rem 1.4rem 0;border-bottom:1px solid var(--line)}
+.night .tile{border-color:var(--line-dark)}
+.tile p{margin:0}
+.tile .label{font-size:.85rem;color:var(--slate)}
+.tile .value{font-size:clamp(1.9rem,3.4vw,2.75rem);font-weight:650;line-height:1.15;margin:.35rem 0 .3rem}
+.tile .note{font-size:.85rem;color:var(--slate);max-width:22rem}
+.night .tile .label,.night .tile .note{color:var(--mist)}
+.block{margin-top:clamp(2rem,4vw,3rem)}
+.scroll{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.cap{font-size:.85rem;color:var(--slate);margin:0 0 .8rem}
+.scroll .tbl{min-width:600px}
+.scroll .tbl.wide{min-width:720px}
+.tbl tbody td:first-child,.tbl tfoot td:first-child{min-width:12rem}
+.tbl th{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);font-weight:700;text-align:left;padding:.7rem .6rem;border-bottom:2px solid var(--ink);vertical-align:bottom}
+.tbl td{padding:.62rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tbody th{font-size:.92rem;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:650;border-bottom:1px solid var(--line);vertical-align:top;padding:.62rem .6rem}
+.tbl tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.tbl .who{white-space:nowrap}
+.tbl .who small{display:block;color:var(--slate);font-size:.78rem}
+.status{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
+.status i{font-style:normal;font-weight:800;width:1.15rem;height:1.15rem;display:inline-grid;place-items:center;font-size:.72rem;color:#fff}
+.good i{background:var(--up)}.bad i{background:var(--down)}.neutral i{background:var(--slate)}
+.score{display:block;font-variant-numeric:tabular-nums;font-weight:700;margin-top:.2rem}
+.up{color:var(--up)}.down{color:var(--down)}
+button.more{font:inherit;font-weight:700;background:transparent;color:var(--ink);border:2px solid var(--ink);padding:.6rem 1.1rem;cursor:pointer;margin-top:1.2rem}
+button.more:hover,button.more:focus-visible{background:var(--ink);color:var(--white)}
+.legend{display:flex;gap:1.4rem;flex-wrap:wrap;font-size:.85rem;color:var(--slate);margin:0 0 .6rem}
+#status-legend{margin:clamp(2rem,4vw,3rem) 0 .6rem}
+.legend span{display:inline-flex;align-items:center;gap:.45rem}
+.key{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chart svg{display:block;width:100%;height:auto}
+.chart .hit{fill:transparent;cursor:default}
+.chart .hit:focus{outline:none}
+.chart .hit:focus-visible{stroke:var(--ink);stroke-width:2}
+.tip{position:fixed;pointer-events:none;background:var(--white);color:var(--ink);border:1px solid rgba(11,11,11,.12);box-shadow:0 6px 24px rgba(0,0,0,.12);padding:.55rem .75rem;font-size:.85rem;z-index:10;display:none;max-width:20rem}
+.tip strong{display:block;font-size:1.05rem}
+.tip span{display:block;color:var(--slate)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2rem 2.5rem;margin:2.5rem 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;border-top:1px solid var(--line-dark);padding-top:1.1rem;color:var(--mist)}
+.steps li::before{content:counter(s,decimal-leading-zero);display:block;font-weight:900;font-size:1.6rem;color:var(--white);margin-bottom:.4rem}
+.steps b{color:var(--white)}
+.links{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2.5rem}
+.links a{border:2px solid var(--white);padding:.6rem 1.1rem;font-weight:700;text-decoration:none}
+.links a:hover,.links a:focus-visible{background:var(--white);color:var(--night)}
+footer{background:#0a1322;color:var(--mist);font-size:.85rem;padding:2rem var(--pad)}
+#problem{background:#fff3f2;color:var(--down);padding:1rem var(--pad);display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<p id="problem" role="alert"></p>
+
+<header class="band night">
+  <div class="wrap">
+    <p class="eyebrow">Bittensor testnet · subnet 696 · live</p>
+    <h1 class="display">AfriRadar<br>Nowcast</h1>
+    <p class="lede">Where Nigeria's money market funds stand, about two weeks before the regulator publishes it. Every week miners seal a forecast for every fund on chain; when SEC Nigeria's report lands, validators score each forecast against it and pay only for beating SEC's last published figures.</p>
+    <div class="tiles" id="hero-tiles" aria-live="polite"><div class="tile"><p class="label">Loading the live record</p><p class="value">…</p></div></div>
+  </div>
+</header>
+
+<section class="band paper" aria-labelledby="nowcast-h">
+  <div class="wrap">
+    <p class="eyebrow">The nowcast</p>
+    <h2 class="display" id="nowcast-h">This week</h2>
+    <p class="lede muted" id="nowcast-lede"></p>
+    <div class="tiles" id="nowcast-tiles"></div>
+    <div class="block" id="nowcast-table"></div>
+  </div>
+</section>
+
+<section class="band white" aria-labelledby="score-h">
+  <div class="wrap">
+    <p class="eyebrow">Scorecard</p>
+    <h2 class="display" id="score-h">Scored against SEC</h2>
+    <p class="lede muted" id="score-lede"></p>
+    <div class="tiles" id="score-tiles"></div>
+    <div class="block chart" id="score-chart"></div>
+    <div class="block" id="score-table"></div>
+  </div>
+</section>
+
+<section class="band paper" aria-labelledby="miners-h">
+  <div class="wrap">
+    <p class="eyebrow">Miners, week by week</p>
+    <h2 class="display" id="miners-h">Who sent what</h2>
+    <p class="lede muted">Each cell is what the validator found for that miner's sealed forecast, and its score once SEC's report for the week is in. Two of the miners are adversaries we run ourselves, so the defences can be seen working on chain. uid 4 copies another miner's sealed forecast, but a forecast only opens under the hotkey that sealed it, so the copy scores -1. uid 5 resubmits SEC's last figures, which is worth exactly 0. Their first week is 25 December.</p>
+    <div class="legend" id="status-legend"></div>
+    <div id="miners-table"></div>
+    <p class="muted" id="weights-note"></p>
+  </div>
+</section>
+
+<section class="band night" aria-labelledby="how-h">
+  <div class="wrap">
+    <p class="eyebrow">How a week works</p>
+    <h2 class="display" id="how-h">Sealed, revealed, scored</h2>
+    <ol class="steps">
+      <li><b>Miners forecast.</b> Before Friday 23:59 Lagos time a miner encrypts its forecast for every fund and posts the file's address plus its key, timelocked to the first drand round after the cutoff.</li>
+      <li><b>The chain reveals.</b> At that round the chain opens every key by itself. Nobody can read a forecast early, and no miner can hold one back.</li>
+      <li><b>SEC publishes.</b> 10 to 12 days later the owner's job reads SEC's report and posts the week's fingerprint on chain. Anyone can re-derive it from SEC's own file.</li>
+      <li><b>Validators score.</b> Skill against SEC's last published figures, 60% size and 40% yield, rolled over 8 weeks. Weight nobody earned is burned.</li>
+    </ol>
+    <div class="links">
+      <a href="https://github.com/Risingtell/afriradar-nowcast">The code</a>
+      <a href="https://github.com/Risingtell/afriradar-nowcast/blob/main/docs/mechanism.md">Attacks and defences</a>
+      <a href="https://github.com/Risingtell/afriradar-nowcast/blob/main/docs/gtm.md">Go-to-market</a>
+      <a href="proposal.html">The proposal</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Read live in your browser from the validator's record (<a href="https://github.com/Risingtell/afriradar-nowcast/blob/ops/validator/state.json">ops branch</a>, updated by its hourly runs) and SEC's weekly reports (<a href="https://github.com/Risingtell/afriradar-nowcast/blob/main/data/labels.json">data/labels.json</a>). Times are Lagos time (WAT). Forecasts are estimates, not investment advice. Built by <a href="https://www.afriradar.com">AfriRadar</a>.</p>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="status"></div>
+
+<script>
+(() => {
+  "use strict";
+  const REPO = "Risingtell/afriradar-nowcast";
+  const RAW = "https://raw.githubusercontent.com/" + REPO;
+  const STATE_URL = RAW + "/ops/validator/state.json";
+  const LABELS_URL = RAW + "/main/data/labels.json";
+  const LAUNCH_WEEK = "2026-11-20";   // nowcast/live.py: weeks up to it count as published two weeks late
+  const ARCHIVE_LAG_WEEKS = 2;
+  const KNOWN = {
+    "5CXYpg5ePiYn8puHJqU7vEyQiA8EJc8H4YM1TMsePGpBpLrw": { uid: 0, role: "Owner" },
+    "5CiYdPPVA73jAyVZZLMzec4Bnue7nv8zPS7L29RCwNBd5KUh": { uid: 1, role: "Validator" },
+    "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD": { uid: 2, role: "Reference miner" },
+    "5HN1BxPvEf4qRc4KLkBjsae3Er8EeFV9w14fsx4jfwdpYJZV": { uid: 4, role: "Copycat, our adversary", from: "2026-12-25" },
+    "5CSQz7KGnPCpAnEmAkWsMfsVJStpPpVR8g5uXvPKMYZVLiTY": { uid: 5, role: "Lazy miner, our adversary", from: "2026-12-25" },
+  };
+  const OWNER = "5CXYpg5ePiYn8puHJqU7vEyQiA8EJc8H4YM1TMsePGpBpLrw";
+  const REFERENCE = "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD";
+  const SHOWN_ROWS = 12;
+
+  const $ = (id) => document.getElementById(id);
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === undefined || v === null) continue;
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+    }
+    for (const k of kids) if (k !== null && k !== undefined) n.append(k);
+    return n;
+  }
+  const SVG = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs) {
+    const n = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+    return n;
+  }
+
+  // Weeks are named by their Friday; the window closes Friday 23:59 WAT, 22:59 UTC (nowcast/weeks.py).
+  const cutoffMs = (w) => { const [y, m, d] = w.split("-").map(Number); return Date.UTC(y, m - 1, d, 22, 59); };
+  const shift = (w, n) => new Date(cutoffMs(w) + n * 7 * 86400000).toISOString().slice(0, 10);
+  const addDays = (w, n) => new Date(cutoffMs(w) + n * 86400000).toISOString().slice(0, 10);
+  const dayMonth = (w, month) => new Date(w + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: month || "long", timeZone: "UTC" });
+  const dayRange = (a, b) => {
+    const [da, ma] = dayMonth(a).split(" "), [db, mb] = dayMonth(b).split(" ");
+    return ma === mb ? da + " to " + db + " " + mb : dayMonth(a) + " to " + dayMonth(b);
+  };
+  const when = (sec) => new Date(sec * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Africa/Lagos" }) + " WAT";
+  const naira = (v) => v >= 1e12 ? "₦" + (v / 1e12).toFixed(2) + "tn" : v >= 1e9 ? "₦" + (v / 1e9).toFixed(1) + "bn" : "₦" + (v / 1e6).toFixed(1) + "m";
+  const signedPct = (x, d) => (x > 0 ? "+" : x < 0 ? "-" : "") + Math.abs(x * 100).toFixed(d === undefined ? 1 : d) + "%";
+  const plainPct = (x, d) => (x * 100).toFixed(d === undefined ? 1 : d) + "%";
+  const signedScore = (x) => x === 0 ? "0.000" : (x > 0 ? "+" : "-") + Math.abs(x).toFixed(3);
+  const roundTo = (x, d) => Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
+  const shortName = (name) => name.replace(/\s*money market fund\s*/i, " ").replace(/\s+fund$/i, "").trim();
+  const who = (hk) => KNOWN[hk] || null;
+
+  // A week counts as published from its manifest's block, and only when the archive matches the manifest
+  // (nowcast/live.py ChainLabels). The baseline is the newest week published before the cutoff.
+  function publishedAt(state, labels, w) {
+    const body = labels.weeks[w];
+    if (!body) return null;
+    if (w <= LAUNCH_WEEK) return cutoffMs(shift(w, ARCHIVE_LAG_WEEKS)) - 3600 * 1000;
+    const m = (state.manifests || {})[w];
+    if (!m || body.label_sha256.slice(0, 32) !== m.label32 || body.sec_sha256.slice(0, 32) !== m.sec32) return null;
+    return m.at * 1000;
+  }
+  function baselineWeek(state, labels, week) {
+    let best = null;
+    for (const w of Object.keys(labels.weeks)) {
+      if (w >= week) continue;
+      const at = publishedAt(state, labels, w);
+      if (at !== null && at < cutoffMs(week) && (best === null || w > best)) best = w;
+    }
+    return best;
+  }
+
+  let captions = 0;
+  function framed(caption, table) {
+    const id = "cap" + (++captions);
+    table.setAttribute("aria-labelledby", id);
+    return [el("p", { class: "cap", id, text: caption }), el("div", { class: "scroll" }, table)];
+  }
+
+  const sizeOf = (f) => (f && typeof f.size === "number" && isFinite(f.size) && f.size > 0 ? f.size : null);
+  const HISTORY_WEEKS = 2;   // nowcast/scoring.py: a fund is scored once it has this many published weeks up to the baseline
+  function seasonedFunds(state, labels, week, base) {
+    const weeksIn = Object.keys(labels.weeks).filter((w) => {
+      const at = publishedAt(state, labels, w);
+      return w <= base && at !== null && at < cutoffMs(week) && Object.keys(labels.weeks[w].funds).length;
+    }).sort().slice(-HISTORY_WEEKS);
+    if (weeksIn.length < HISTORY_WEEKS) return new Set();
+    const sets = weeksIn.map((w) => new Set(Object.entries(labels.weeks[w].funds).filter(([, v]) => v[0]).map(([k]) => k)));
+    return new Set([...sets[0]].filter((k) => sets.every((set) => set.has(k))));
+  }
+
+  function tiles(target, items) {
+    target.replaceChildren(...items.map(([label, value, note]) =>
+      el("div", { class: "tile" }, el("p", { class: "label", text: label }), el("p", { class: "value", text: value }), note ? el("p", { class: "note", text: note }) : null)));
+  }
+
+  function statusOf(entry) {
+    const s = String(entry.status || "");
+    if (s === "ok") return ["opened", "good", "✓"];
+    if (s === "pending") return ["sealed", "neutral", "•"];
+    if (s.startsWith("cannot open")) return ["cannot open", "bad", "✕"];
+    if (s === "no key") return ["no key", "bad", "✕"];
+    if (s === "late") return ["late", "bad", "✕"];
+    if (s === "wrong reveal round") return ["wrong round", "bad", "✕"];
+    if (s === "file not found") return ["file not found", "bad", "✕"];
+    if (s.startsWith("bad file")) return ["bad file", "bad", "✕"];
+    return [s || "unknown", "neutral", "•"];
+  }
+  const chip = (label, kind, icon, title) =>
+    el("span", { class: "status " + kind, title: title || label }, el("i", { "aria-hidden": "true", text: icon }), el("span", { text: label }));
+
+  // The miner whose nowcast is shown: the one holding the most weight, else the reference miner.
+  function topMiner(state) {
+    const w = (state.weights_set || {}).weights || {};
+    const best = Object.entries(w).filter(([h]) => h !== OWNER).sort((a, b) => b[1].weight - a[1].weight)[0];
+    return best && best[1].weight > 0 ? best[0] : REFERENCE;
+  }
+  const opened = (state, hk, week) => { const e = ((state.entries || {})[week] || {})[hk]; return e && e.status === "ok" && e.forecast ? e : null; };
+
+  function renderHero(state, labels, top, nowWeek, scoredWeek) {
+    const latest = Object.keys(labels.weeks).sort().pop();
+    const funds = Object.values(labels.weeks[latest].funds);
+    const total = funds.reduce((s, v) => s + v[0], 0);
+    const items = [
+      ["Money market funds", String(funds.length), "In SEC's report for the week of " + dayMonth(latest)],
+      ["Assets", naira(total), "Same report, all " + funds.length + " funds"],
+    ];
+    if (nowWeek) items.push(["Latest nowcast", dayMonth(nowWeek, "short"), "Week of " + dayMonth(nowWeek) + ", sealed on chain before the cutoff"]);
+    const score = scoredWeek ? ((state.scores || {})[top] || {})[scoredWeek] : undefined;
+    if (score !== undefined) items.push(["Latest week score", signedScore(score), "uid " + (who(top) ? who(top).uid : "?") + ", week of " + dayMonth(scoredWeek, "short") + ", scored against SEC"]);
+    tiles($("hero-tiles"), items);
+  }
+
+  function renderNowcast(state, labels, top, week) {
+    if (!week) { $("nowcast-lede").textContent = "No forecast has been opened yet."; return; }
+    const forecast = opened(state, top, week).forecast;
+    const base = baselineWeek(state, labels, week);
+    const baseFunds = base ? labels.weeks[base].funds : {};
+    const u = who(top) ? "uid " + who(top).uid : "the top miner";
+    $("nowcast-h").textContent = "Week of " + dayMonth(week);
+    $("nowcast-lede").textContent = u + "'s sealed forecast, opened when the chain revealed its key after the cutoff, beside the last week SEC had published at that cutoff (" + (base ? dayMonth(base) : "none") + "). SEC's own figures for the week are due around " + dayRange(addDays(week, 10), addDays(week, 12)) + ", when it is scored.";
+    const rows = Object.entries(forecast).filter(([, v]) => sizeOf(v) !== null)
+      .map(([k, v]) => ({ k, name: labels.names[k] || k, size: v.size, base: baseFunds[k] ? baseFunds[k][0] : null }));
+    rows.sort((a, b) => b.size - a.size);
+    const both = rows.filter((r) => r.base !== null);
+    const totalNow = both.reduce((s, r) => s + r.size, 0), totalBase = both.reduce((s, r) => s + r.base, 0);
+    if (!both.length) { $("nowcast-table").replaceChildren(); return; }
+    tiles($("nowcast-tiles"), [
+      ["Money market, nowcast", naira(totalNow), both.length + " funds, week of " + dayMonth(week)],
+      ["Change since SEC's last figures", signedPct(totalNow / totalBase - 1), "Against the week of " + (base ? dayMonth(base) : "none")],
+      ["Funds nowcast to grow", both.filter((r) => r.size > r.base).length + " of " + both.length, "Size above SEC's last figure"],
+    ]);
+    const table = el("table", { class: "tbl" },
+      el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Fund" }), el("th", { scope: "col", class: "num", text: "SEC, " + (base ? dayMonth(base, "short") : "") }), el("th", { scope: "col", class: "num", text: "Nowcast, " + dayMonth(week, "short") }), el("th", { scope: "col", class: "num", text: "Change" }))));
+    const body = el("tbody");
+    rows.forEach((r, i) => {
+      const change = r.base ? r.size / r.base - 1 : null;
+      body.append(el("tr", { "data-extra": i >= SHOWN_ROWS ? "1" : null, hidden: i >= SHOWN_ROWS ? "" : null },
+        el("td", { text: r.name }), el("td", { class: "num", text: r.base ? naira(r.base) : "new" }), el("td", { class: "num", text: naira(r.size) }),
+        el("td", { class: "num " + (change > 0 ? "up" : change < 0 ? "down" : ""), text: change === null ? "" : signedPct(change) })));
+    });
+    table.append(body, el("tfoot", {}, el("tr", {}, el("td", { text: "All " + both.length + " funds" }), el("td", { class: "num", text: naira(totalBase) }), el("td", { class: "num", text: naira(totalNow) }), el("td", { class: "num", text: signedPct(totalNow / totalBase - 1) }))));
+    $("nowcast-table").replaceChildren(...framed("Fund sizes, largest first. Change is the nowcast against SEC's last published figure.", table), moreButton(table, rows.length));
+  }
+
+  function moreButton(table, count) {
+    if (count <= SHOWN_ROWS) return "";
+    const b = el("button", { class: "more", type: "button", "aria-expanded": "false", text: "Show all " + count + " funds" });
+    b.addEventListener("click", () => {
+      const open = b.getAttribute("aria-expanded") === "true";
+      table.querySelectorAll("tr[data-extra]").forEach((tr) => { tr.hidden = open; });
+      b.setAttribute("aria-expanded", String(!open));
+      b.textContent = open ? "Show all " + count + " funds" : "Show the largest " + SHOWN_ROWS;
+    });
+    return b;
+  }
+
+  function renderScorecard(state, labels, top, week) {
+    if (!week) { $("score-lede").textContent = "No week has been scored yet: SEC publishes 10 to 12 days after a week closes."; return; }
+    const forecast = opened(state, top, week).forecast;
+    const truth = labels.weeks[week].funds;
+    const base = baselineWeek(state, labels, week);
+    if (!base) { $("score-lede").textContent = "The week of " + dayMonth(week) + " has no earlier published week to compare with."; return; }
+    const baseFunds = labels.weeks[base].funds;
+    const u = who(top) ? "uid " + who(top).uid : "the top miner";
+    const m = (state.manifests || {})[week];
+    $("score-h").textContent = "Week of " + dayMonth(week) + ", scored";
+    $("score-lede").textContent = "SEC's report for this week reached the subnet " + (m ? "on " + when(m.at) : "after the cutoff") + ". Below, " + u + "'s nowcast is set against SEC's true figures, and against the last figures SEC had published at the cutoff (" + dayMonth(base) + "), which is what a miner is paid to beat.";
+    // Errors as the validator measures them (nowcast/scoring.py): the log gap between two sizes, every
+    // figure at the forecast file's precision, so this page can never disagree with the week's score.
+    // The funds counted are the ones the validator scores; a fund the forecast leaves out, or gives no
+    // valid size, counts as not closer, as it scores -1 there.
+    const yieldOf = (v) => (v === null || v === undefined ? null : roundTo(v, 6));
+    const eligible = seasonedFunds(state, labels, week, base);
+    const rows = Object.keys(baseFunds).filter((k) => truth[k] && eligible.has(k) && baseFunds[k][0] && truth[k][0]).map((k) => {
+      const t = truth[k][0], n = sizeOf(forecast[k]), b = roundTo(baseFunds[k][0], 2);
+      return { k, name: labels.names[k] || k, t, n, b, en: n === null ? null : Math.abs(Math.log(n / t)), eb: Math.abs(Math.log(b / t)),
+               yn: yieldOf((forecast[k] || {}).yield), yb: yieldOf(baseFunds[k][1]), yt: yieldOf(truth[k][1]) };
+    });
+    if (!rows.length) return;
+    rows.sort((a, b) => b.t - a.t);
+    const closer = rows.filter((r) => r.en !== null && r.en < r.eb).length;
+    const yieldHeld = rows.every((r) => r.yn === r.yb);
+    const withYield = rows.filter((r) => r.yb !== null && r.yt !== null);
+    const yieldCloser = withYield.filter((r) => r.yn !== null && Math.abs(r.yn - r.yt) < Math.abs(r.yb - r.yt)).length;
+    const score = ((state.scores || {})[top] || {})[week];
+    const items = [];
+    if (score !== undefined) items.push(["Week score", signedScore(score), "60% size skill plus 40% yield skill, against SEC's last figures"]);
+    items.push(["Size", closer + " of " + rows.length, "Funds where the nowcast was closer to SEC's true size than SEC's last figure"]);
+    items.push(yieldHeld
+      ? ["Yield", "Held flat", (top === REFERENCE ? "The reference model" : u) + " repeats SEC's last yield, so its yield skill is exactly 0. A miner with better information earns by beating it."]
+      : ["Yield", yieldCloser + " of " + withYield.length, "Funds where the nowcast yield was closer to SEC's true yield than SEC's last"]);
+    tiles($("score-tiles"), items);
+    drawDumbbell($("score-chart"), rows.slice(0, SHOWN_ROWS), dayMonth(week), dayMonth(base));
+    const table = el("table", { class: "tbl" },
+      el("thead", {}, el("tr", {}, ...["Fund", "SEC's true size", "Nowcast", "Nowcast error", "SEC's last figure", "Its error", "Closer"].map((h, i) => el("th", { scope: "col", class: i ? "num" : null, text: h })))));
+    const body = el("tbody");
+    rows.forEach((r, i) => body.append(el("tr", { "data-extra": i >= SHOWN_ROWS ? "1" : null, hidden: i >= SHOWN_ROWS ? "" : null },
+      el("td", { text: r.name }), el("td", { class: "num", text: naira(r.t) }), el("td", { class: "num", text: r.n === null ? "no figure" : naira(r.n) }), el("td", { class: "num", text: r.en === null ? "" : plainPct(r.en, 2) }),
+      el("td", { class: "num", text: naira(r.b) }), el("td", { class: "num", text: plainPct(r.eb, 2) }), el("td", { class: "num", text: r.en === null || r.en > r.eb ? "SEC's last" : r.en < r.eb ? "nowcast" : "same" }))));
+    table.append(body);
+    $("score-table").replaceChildren(...framed("Size error by fund, largest first, measured as the validator measures it: the log gap between two sizes, which for small gaps is the percentage gap.", table), moreButton(table, rows.length));
+  }
+
+  // Log axis ticks, 1-2-5 in each decade, as fractions.
+  const TICKS = [0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5];
+  const tickLabel = (t) => Number((t * 100).toPrecision(2)) + "%";
+
+  // Dot plot on a log axis: for each fund, the nowcast's size error (blue) and SEC's last figure's (grey).
+  // On a log axis the gap between two dots is the ratio of the two errors, which is what the score rewards.
+  let chartArgs = null, chartWidth = 0;
+  function drawDumbbell(target, rows, weekLabel, baseLabel) {
+    chartArgs = [target, rows, weekLabel, baseLabel];
+    const W = chartWidth = Math.max(320, Math.round(target.clientWidth || 880));
+    const narrow = W < 600;
+    const left = narrow ? 112 : 210, right = narrow ? 18 : 40, top = 34, rowH = 30, bottom = 50;
+    const H = top + rows.length * rowH + bottom;
+    const vals = rows.flatMap((r) => [r.en, r.eb]).filter((v) => v !== null && v > 0);
+    const smallest = vals.length ? Math.min(...vals) : 0.001, largest = vals.length ? Math.max(...vals) : 0.001;
+    const lo = [...TICKS].reverse().find((t) => t <= smallest) || TICKS[0];
+    let hi = TICKS.find((t) => t >= largest) || TICKS[TICKS.length - 1];
+    if (hi <= lo) hi = TICKS[TICKS.indexOf(lo) + 1] || lo * 10;
+    const x = (v) => left + Math.log(Math.min(Math.max(v, lo), hi) / lo) / Math.log(hi / lo) * (W - left - right);
+    const root = svg("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img", "aria-labelledby": "dd-title dd-desc" });
+    const title = svg("title", { id: "dd-title" }); title.textContent = "Size error by fund, week of " + weekLabel;
+    const desc = svg("desc", { id: "dd-desc" }); desc.textContent = "For the " + rows.length + " largest funds, on a log scale, the nowcast's error and the error of SEC's last figure (" + baseLabel + "). The table below lists every fund.";
+    root.append(title, desc);
+    let ticks = TICKS.filter((t) => t >= lo && t <= hi);
+    if (ticks.length > 2 && (W - left - right) / (ticks.length - 1) < 48) ticks = ticks.filter((_, i) => i % 2 === 0);
+    for (const t of ticks) {
+      root.append(svg("line", { x1: x(t), x2: x(t), y1: top - 8, y2: H - bottom + 4, stroke: t === lo ? "#c2c2c2" : "#e7e7e7", "stroke-width": 1 }));
+      const lab = svg("text", { x: x(t), y: H - bottom + 22, "text-anchor": "middle", "font-size": 12, fill: "#566275" });
+      lab.textContent = tickLabel(t);
+      root.append(lab);
+    }
+    const axisTitle = svg("text", { x: left, y: H - 6, "font-size": 12, fill: "#566275" });
+    axisTitle.textContent = narrow ? "Size error, log scale" : "Size error against SEC's true figure, log scale";
+    root.append(axisTitle);
+    // Name the two series once, on the first row whose dots sit far enough apart for both words.
+    const labelRow = rows.findIndex((r) => r.en !== null && Math.abs(x(r.en) - x(r.eb)) > 90);
+    rows.forEach((r, i) => {
+      const y = top + i * rowH + rowH / 2;
+      const name = svg("text", { x: left - 12, y: y + 4, "text-anchor": "end", "font-size": narrow ? 12 : 13, fill: "#0a1322" });
+      name.textContent = shortName(r.name);
+      root.append(name);
+      if (r.en !== null) root.append(svg("line", { x1: x(Math.min(r.en, r.eb)), x2: x(Math.max(r.en, r.eb)), y1: y, y2: y, stroke: "#c2c2c2", "stroke-width": 2 }));
+      for (const [v, color, series] of [[r.eb, "#566275", "SEC's last figure (" + baseLabel + ")"], [r.en, "#257de0", "Nowcast"]]) {
+        if (v === null) continue;
+        root.append(svg("circle", { cx: x(v), cy: y, r: 5, fill: color, stroke: "#fff", "stroke-width": 2 }));
+        const hit = svg("circle", { class: "hit", cx: x(v), cy: y, r: 12, tabindex: 0, "aria-label": r.name + ": " + series + ", error " + plainPct(v, 2) });
+        const show = (evt) => showTip(evt, hit, plainPct(v, 2), [series, r.name]);
+        hit.addEventListener("pointermove", show); hit.addEventListener("focus", show);
+        hit.addEventListener("pointerleave", hideTip); hit.addEventListener("blur", hideTip);
+        root.append(hit);
+      }
+      if (i === labelRow) {
+        for (const [v, text] of [[r.en, "Nowcast"], [r.eb, "SEC's last"]]) {
+          const t = svg("text", { x: Math.min(W - right - 30, Math.max(left + 30, x(v))), y: y - 11, "text-anchor": "middle", "font-size": 12, fill: "#566275" });
+          t.textContent = text;
+          root.append(t);
+        }
+      }
+    });
+    const legend = el("div", { class: "legend" },
+      el("span", {}, el("i", { class: "key", style: "background:#257de0" }), "Nowcast, week of " + weekLabel),
+      el("span", {}, el("i", { class: "key", style: "background:#566275" }), "SEC's last figure at the cutoff (" + baseLabel + ")"));
+    target.replaceChildren(legend, root);
+  }
+
+  const tip = $("tip");
+  function showTip(evt, node, value, lines) {
+    tip.replaceChildren(el("strong", { text: value }), ...lines.map((t) => el("span", { text: t })));
+    tip.style.display = "block";
+    const box = node.getBoundingClientRect();
+    const px = evt && evt.clientX !== undefined && evt.type !== "focus" ? evt.clientX : box.left + box.width / 2;
+    const py = evt && evt.clientY !== undefined && evt.type !== "focus" ? evt.clientY : box.top;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, px + 14)) + "px";
+    tip.style.top = Math.max(8, py - h - 12) + "px";
+  }
+  function hideTip() { tip.style.display = "none"; }
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (chartArgs && Math.round(chartArgs[0].clientWidth) !== chartWidth) drawDumbbell(...chartArgs);
+    }, 150);
+  });
+
+  function renderMiners(state) {
+    const ws = (state.weights_set || {}).weights || {};
+    const entries = state.entries || {};
+    const joined = (hk) => (state.first || {})[hk] || (who(hk) || {}).from || null;
+    const hotkeys = new Set(Object.keys(state.first || {}));
+    for (const w of Object.keys(entries)) for (const hk of Object.keys(entries[w])) hotkeys.add(hk);
+    for (const hk of Object.keys(ws)) if (hk !== OWNER) hotkeys.add(hk);
+    for (const [hk, k] of Object.entries(KNOWN)) if (k.uid >= 2) hotkeys.add(hk);
+    const firstWeek = [...hotkeys].map(joined).filter(Boolean).sort()[0];
+    const weeks = Object.keys(entries).sort().filter((w) => !firstWeek || w >= firstWeek).slice(-6);
+    const isOpen = (w) => Date.now() < cutoffMs(w);
+    const order = [...hotkeys].sort((a, b) => (who(a) ? who(a).uid : 999) - (who(b) ? who(b).uid : 999) || a.localeCompare(b));
+    const table = el("table", { class: "tbl wide" },
+      el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Miner" }),
+        ...weeks.map((w) => el("th", { scope: "col", text: dayMonth(w, "short") + (isOpen(w) ? ", open" : "") })),
+        el("th", { scope: "col", class: "num", text: "Weight now" }))));
+    const body = el("tbody");
+    for (const hk of order) {
+      const k = who(hk), from = joined(hk);
+      const cells = weeks.map((w) => {
+        const e = (entries[w] || {})[hk];
+        if (!e && from && w < from) return el("td", { class: "muted", text: "not joined yet" });
+        if (!e && isOpen(w)) return el("td", { class: "muted", text: "window open" });
+        // Once a miner has joined, a closed week with nothing from it is scored like a forecast with every fund missing.
+        const [label, kind, icon] = e ? statusOf(e) : ["nothing sent", "bad", "✕"];
+        const score = ((state.scores || {})[hk] || {})[w];
+        return el("td", {}, chip(label, kind, icon, e ? e.status : label), score !== undefined ? el("span", { class: "score", text: signedScore(score) }) : null);
+      });
+      body.append(el("tr", {},
+        el("th", { scope: "row", class: "who" }, k ? "uid " + k.uid + " · " + k.role : "Miner", el("small", { text: hk.slice(0, 8) + "…" + hk.slice(-6) })),
+        ...cells, el("td", { class: "num", text: state.weights_set ? plainPct(ws[hk] ? ws[hk].weight : 0, 1) : "not recorded yet" })));
+    }
+    table.append(body);
+    $("miners-table").replaceChildren(...framed("Weeks are named by their Friday. Weight is the share the validator sets on chain now.", table));
+    $("status-legend").replaceChildren(
+      chip("opened: the file opened with the chain's key", "good", "✓"),
+      chip("sealed: waiting for the reveal", "neutral", "•"),
+      chip("cannot open, no key, late or nothing sent: scores -1", "bad", "✕"));
+    const set = state.weights_set;
+    $("weights-note").textContent = set
+      ? "Weight nobody earned goes to the owner hotkey and is burned: " + plainPct(ws[OWNER] ? ws[OWNER].weight : 0, 1) + " now. These weights have stood since " + when(set.since) + "; the validator sets them on every hourly run."
+      : "The validator sets weights on every hourly run; this page shows them once its record includes them.";
+  }
+
+  async function load(url) {
+    const r = await fetch(url, { cache: "no-cache" });
+    if (!r.ok) throw new Error(url + " answered " + r.status);
+    return r.json();
+  }
+
+  Promise.all([load(STATE_URL), load(LABELS_URL)]).then(([state, labels]) => {
+    const top = topMiner(state);
+    const weeksOpened = Object.keys(state.entries || {}).sort().filter((w) => opened(state, top, w));
+    const scored = new Set(state.scored || []);
+    const nowWeek = weeksOpened.filter((w) => !scored.has(w)).pop() || weeksOpened[weeksOpened.length - 1] || null;
+    const scoredWeek = [...scored].sort().filter((w) => opened(state, top, w) && labels.weeks[w]).pop() || null;
+    renderHero(state, labels, top, nowWeek, scoredWeek);
+    renderNowcast(state, labels, top, nowWeek);
+    renderScorecard(state, labels, top, scoredWeek);
+    renderMiners(state);
+  }).catch((err) => {
+    const p = $("problem");
+    p.textContent = "The live record could not be loaded (" + err.message + "). The raw files are linked at the bottom of the page.";
+    p.style.display = "block";
+    tiles($("hero-tiles"), [["Live record", "Unavailable", "Try again in a few minutes"]]);
+  });
+})();
+</script>
+</body>
+</html>

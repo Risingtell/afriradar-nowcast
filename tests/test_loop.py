@@ -1,5 +1,7 @@
 """The whole weekly loop on an in-memory chain: miners seal and commit, the validator collects, opens,
 scores and sets weights, over six real weeks of the label archive."""
+import dataclasses
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -145,6 +147,49 @@ class WeeklyLoopTest(unittest.TestCase):
         for cheat in ("withholder", "late", "wrong-round", "clear-key", "copycat", "replayer", "lazy"):
             self.assertNotIn(self.uids[cheat], weights)
         self.assertGreater(weights[self.uids["insider"]], 0.5)
+
+    def test_the_weights_record_changes_only_with_the_weights(self):
+        self.play_week(FIRST_WEEK)
+        v = self.validator()
+        first = v.state["weights_set"]
+        self.assertEqual({r["uid"]: r["weight"] for r in first["weights"].values()},
+                         {u: round(x, 6) for u, x in self.chain.weights["validator"].items()})
+        uid_of = {n.hotkey: n.uid for n in self.chain.metagraph(NETUID)}
+        self.assertEqual({h: r["uid"] for h, r in first["weights"].items()}, {h: uid_of[h] for h in first["weights"]})
+        v._now = first["since"] + 3600  # an hour later the same weights are set again
+        v.push_weights()
+        self.assertEqual(v.state["weights_set"], first)
+        v.state["scores"]["insider"] = {FIRST_WEEK: 0.5}  # a scored week moves them
+        v._now = first["since"] + 7200
+        v.push_weights()
+        self.assertEqual(v.state["weights_set"]["since"], first["since"] + 7200)
+        self.assertNotEqual(v.state["weights_set"]["weights"], first["weights"])
+
+    def test_the_weights_record_saves_whatever_type_the_chain_gives_a_uid(self):
+        class ScaleUid:
+            """A uid as some SDK builds return it: a number and a dict key, but not something json writes."""
+            def __init__(self, value):
+                self.value = value
+            def __index__(self):
+                return self.value
+            __int__ = __index__
+            def __hash__(self):
+                return hash(self.value)
+            def __eq__(self, other):
+                return int(self) == int(other)
+            def __lt__(self, other):
+                return int(self) < int(other)
+
+        self.play_week(FIRST_WEEK)
+        plain = self.chain.metagraph
+        self.chain.metagraph = lambda netuid: [dataclasses.replace(n, uid=ScaleUid(n.uid)) for n in plain(netuid)]
+        v = self.validator()
+        v.state.pop("weights_set")  # so this run writes the record afresh from the chain's uids
+        v.push_weights()
+        v.save()
+        saved = json.loads(self.state.read_text(encoding="utf-8"))["weights_set"]["weights"]
+        self.assertEqual({h: r["uid"] for h, r in saved.items()}, {n.hotkey: n.uid for n in plain(NETUID) if n.hotkey in saved})
+        self.assertTrue(all(type(r["uid"]) is int for r in saved.values()))
 
     def test_tick_is_repeatable(self):
         self.play_week(FIRST_WEEK)

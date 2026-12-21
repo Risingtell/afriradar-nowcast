@@ -95,7 +95,7 @@ of, its defence and the test that shows it: [docs/mechanism.md](docs/mechanism.m
 ```
 python -m venv .venv
 .venv/bin/python -m pip install -e ".[test]"        # Windows: .venv\Scripts\python
-.venv/bin/python -m pytest -q                        # 82 tests
+.venv/bin/python -m pytest -q                        # 84 tests
 .venv/bin/python -m nowcast.replay                   # the table above
 ```
 

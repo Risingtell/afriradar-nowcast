@@ -252,6 +252,13 @@ class Validator:
         uids = sorted(w)
         values = [w[u] / total for u in uids]
         self.chain.set_weights(self.signer, self.netuid, uids, values)
+        hotkey_of = {uid: h for h, uid in by_hotkey.items()}
+        # Plain types whatever the SDK hands back (a numpy or SCALE integer would stop the state file saving).
+        weights = {str(hotkey_of[u]): {"uid": int(u), "weight": round(float(v), 6)} for u, v in zip(uids, values)}
+        # Kept for the public dashboard. A new record only when the weights change, so an hourly run
+        # that sets the same weights leaves the state file as it was.
+        if self.state.get("weights_set", {}).get("weights") != weights:
+            self.state["weights_set"] = {"since": getattr(self, "_now", None) or time.time(), "weights": weights}
         return dict(zip(uids, values))
 
     def tick(self, now: float | None = None) -> dict:
