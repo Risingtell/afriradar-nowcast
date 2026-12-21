@@ -500,7 +500,7 @@ footer{background:#0a1322;color:var(--mist);font-size:.85rem;padding:2rem var(--
       chip("cannot open, no key, late or nothing sent: scores -1", "bad", "✕"));
     const set = state.weights_set;
     $("weights-note").textContent = set
-      ? "Weight nobody earned goes to the owner hotkey and is burned: " + plainPct(ws[OWNER] ? ws[OWNER].weight : 0, 1) + " now. These weights have stood since " + when(set.since) + "; the validator sets them on every hourly run."
+      ? "Miners with a positive score over the last 8 weeks share the weight in proportion to it, and a new miner sending complete forecasts shares up to 5% until its first week is scored. If no miner has a positive score, the weight goes to the owner hotkey and is burned: " + plainPct(ws[OWNER] ? ws[OWNER].weight : 0, 1) + " now. These weights have stood since " + when(set.since) + "; the validator sets them on every hourly run."
       : "The validator sets weights on every hourly run; this page shows them once its record includes them.";
   }
 
