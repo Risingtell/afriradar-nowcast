@@ -14,11 +14,18 @@ from . import forecast as forecast_file
 from . import models, seal, weeks
 
 
-def forecast(history: dict[str, dict[str, dict]], week: str) -> dict[str, dict]:
+MODELS = ("reference", "baseline")  # baseline: resubmit the last published figures (skill exactly 0)
+
+
+def forecast(history: dict[str, dict[str, dict]], week: str, model: str = "reference") -> dict[str, dict]:
     base = weeks.baseline_week(week, set(history))
     if base is None:
         raise ValueError("no published week before the target week")
-    return models.reference(history, base, week)
+    if model == "reference":
+        return models.reference(history, base, week)
+    if model == "baseline":
+        return models.baseline(history, base)
+    raise ValueError(f"unknown model {model!r}; choose from {', '.join(MODELS)}")
 
 
 def submit(chain, signer, hotkey: str, netuid: int, week: str, targets: dict[str, dict], store, now: float | None = None) -> dict:

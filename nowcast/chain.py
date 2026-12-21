@@ -102,6 +102,18 @@ class FakeChain:
         ch = self.channels.get((hotkey, channel))
         return Channel(ch.block, ch.data, ch.reveal_round, list(ch.revealed)) if ch else Channel()
 
+    def read_sealed(self, netuid: int, hotkey: str, channel: int) -> tuple[int, dict] | None:
+        """(commit block, record) of a sealed record still waiting for its round. The record stands for
+        the ciphertext as stored: commit_sealed posts it again unchanged."""
+        entry = self.sealed.get((hotkey, channel))
+        if entry is None:
+            return None
+        text, reveal_round, at = entry
+        return at, {"plaintext": text, "reveal_round": reveal_round}
+
+    def commit_sealed(self, hotkey: str, netuid: int, channel: int, record: dict) -> None:
+        self.commit(hotkey, netuid, channel, record["plaintext"], reveal_round=record["reveal_round"])
+
     def set_weights(self, hotkey: str, netuid: int, uids: list[int], values: list[float]) -> None:
         self._reveal_due(self.height + 1)
         self.height += 1
@@ -155,6 +167,19 @@ class BittensorChain:
         return channel_from_storage(self.sub.query(items.ChannelCommitmentOf, key),
                                     self.sub.query(items.ChannelRevealedCommitments, key))
 
+    def read_sealed(self, netuid: int, hotkey: str, channel: int) -> tuple[int, dict] | None:
+        """(block, record) of the channel's sealed record exactly as the chain stores it (ciphertext and
+        drand round), or None when the channel holds no sealed record."""
+        return sealed_from_storage(self.sub.query(self.bt.storage.Commitments.ChannelCommitmentOf, [netuid, hotkey, channel]))
+
+    def commit_sealed(self, wallet, netuid: int, channel: int, record: dict) -> None:
+        """Post a stored sealed record under the wallet's hotkey, its ciphertext unchanged."""
+        intent = _replay_intent()(netuid=netuid, channel=channel, encrypted=record["encrypted"].hex(),
+                                  reveal_round=record["reveal_round"])
+        result = self.sub.execute(intent, wallet)
+        if not result.success:
+            raise RuntimeError(f"commitment failed: {result.error}")
+
     def set_weights(self, wallet, netuid: int, uids: list[int], values: list[float]) -> None:
         result = self.sub.execute(self.bt.SetWeights(netuid=netuid, uids=uids, weights=values), wallet)
         if not result.success:
@@ -192,11 +217,78 @@ def channel_from_storage(record, reveals) -> Channel:
     return Channel(block, data, sealed_round, [(int(at), _text(text)) for text, at in reveals or []])
 
 
-def _timelock_round(fields: list) -> int | None:
-    """The reveal round of a sealed (TimelockEncrypted) field, if the active record has one."""
+def _timelock_field(fields: list) -> dict | None:
+    """The active record's sealed (TimelockEncrypted) field, if it has one."""
     for entry in fields or []:
         items = entry.items() if isinstance(entry, dict) else [tuple(entry)] if isinstance(entry, (list, tuple)) and len(entry) == 2 else []
         for variant, value in items:
             if variant == "TimelockEncrypted" and isinstance(value, dict):
-                return int(value["reveal_round"])
+                return value
     return None
+
+
+def _timelock_round(fields: list) -> int | None:
+    """The reveal round of a sealed (TimelockEncrypted) field, if the active record has one."""
+    value = _timelock_field(fields)
+    return int(value["reveal_round"]) if value is not None else None
+
+
+def _raw_bytes(value) -> bytes:
+    """Bytes as the transport renders them (text when they are UTF-8, else 0x-hex, or a list of ints)."""
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    if isinstance(value, (list, tuple)):
+        return bytes(value)
+    if isinstance(value, str):
+        if value.startswith("0x"):
+            try:
+                return bytes.fromhex(value[2:])
+            except ValueError:
+                pass
+        return value.encode("utf-8")
+    raise TypeError(f"cannot read {type(value).__name__} as bytes")
+
+
+def sealed_from_storage(record) -> tuple[int, dict] | None:
+    """(block, {"encrypted": bytes, "reveal_round": int}) from a raw ChannelCommitmentOf value, or None."""
+    record = record if isinstance(record, dict) else {}
+    block = int(record.get("block") or 0) or None
+    value = _timelock_field(list((record.get("info") or {}).get("fields") or []))
+    if block is None or value is None:
+        return None
+    return block, {"encrypted": _raw_bytes(value["encrypted"]), "reveal_round": int(value["reveal_round"])}
+
+
+_REPLAY_INTENT = None
+
+
+def _replay_intent():
+    """SetChannelCommitment that sends a stored timelock ciphertext as it is instead of encrypting new
+    data: the same chain call (Commitments.set_commitment_to), signed the same way, by the coldkey."""
+    global _REPLAY_INTENT
+    if _REPLAY_INTENT is None:
+        from dataclasses import dataclass as _dataclass
+
+        from bittensor._generated import calls
+        from bittensor.intents.base import BuiltCall
+        from bittensor.intents.commitments import SetChannelCommitment
+
+        @_dataclass
+        class ReplayChannelCommitment(SetChannelCommitment):
+            encrypted: str = ""  # the stored ciphertext, hex
+
+            async def build(self, substrate, wallet):
+                info = {"fields": [{"TimelockEncrypted": {"encrypted": bytes.fromhex(self.encrypted),
+                                                          "reveal_round": int(self.reveal_round)}}]}
+                call = await substrate.compose(calls.Call("Commitments", "set_commitment_to", {
+                    "netuid": self.netuid,
+                    "mecid": self.mechid,
+                    "channel": self.channel,
+                    "hotkey": self.hotkey_address(wallet, self.hotkey_ss58),
+                    "info": info,
+                    "max_burn": self.max_burn_tao.rao,
+                }))
+                return BuiltCall(call, {"reveal_round": int(self.reveal_round)})
+
+        _REPLAY_INTENT = ReplayChannelCommitment
+    return _REPLAY_INTENT

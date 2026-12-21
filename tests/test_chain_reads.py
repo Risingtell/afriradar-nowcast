@@ -3,7 +3,7 @@ cannot be read at all: neither may stop a validator."""
 import unittest
 
 from nowcast import seal, weeks
-from nowcast.chain import FakeChain, channel_from_storage
+from nowcast.chain import FakeChain, channel_from_storage, sealed_from_storage
 from test_hardening import WEEK, Base
 
 CID = "bafkreifui4lhhkmwd6fcploredh4idqg6ueofvklnaojiwur6qftvyx2um"
@@ -44,6 +44,20 @@ class ChannelFromStorage(unittest.TestCase):
         for value in ("0xzz", "0x", "0xff" * 90, "\x00", "", None, 7, {}, [300], [b"a"]):
             channel_from_storage(record({"BigRaw": value}), [(value, 1)])
         self.assertEqual(channel_from_storage(None, None).revealed, [])
+
+
+class SealedFromStorage(unittest.TestCase):
+    def test_reads_the_ciphertext_as_stored(self):
+        for shown in ("0xad05ff", [0xAD, 0x05, 0xFF], b"\xad\x05\xff"):
+            got = sealed_from_storage(record({"TimelockEncrypted": {"encrypted": shown, "reveal_round": 34742193}}))
+            self.assertEqual(got, (8630165, {"encrypted": b"\xad\x05\xff", "reveal_round": 34742193}))
+        as_pair = {"block": 9, "info": {"fields": [("TimelockEncrypted", {"encrypted": "0x01", "reveal_round": 5})]}}
+        self.assertEqual(sealed_from_storage(as_pair), (9, {"encrypted": b"\x01", "reveal_round": 5}))
+
+    def test_plain_or_missing_records_are_not_sealed(self):
+        self.assertIsNone(sealed_from_storage(record({"BigRaw": FILE})))
+        self.assertIsNone(sealed_from_storage(None))
+        self.assertIsNone(sealed_from_storage(record({"TimelockEncrypted": {"encrypted": "0x00", "reveal_round": 1}}, block=0)))
 
 
 class UnreadableMiner(Base):

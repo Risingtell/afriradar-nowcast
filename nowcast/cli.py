@@ -1,10 +1,11 @@
 """Command line: `python -m nowcast <command>`. Chain commands need the `chain` extra (Linux or macOS).
 
-    mine       seal this week's forecast and commit it (reference model unless --forecast is given)
+    mine       seal this week's forecast and commit it (reference model unless --model or --forecast)
     validate   one validator run: collect, open, score, set weights
     publish    owner: add new SEC weeks to the archive and commit their manifests
     status     what every miner has committed for a week (read only)
     verify     re-derive an archived week's label from SEC's own file
+    copycat    test adversary: re-post another miner's sealed forecast for this week (scores -1)
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import dataset, live, miner, seal, store, weeks
+from . import adversary, dataset, live, miner, seal, store, weeks
 from .validator import Validator
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,10 +55,25 @@ def cmd_mine(args) -> int:
     if args.forecast:
         targets = json.loads(Path(args.forecast).read_text(encoding="utf-8"))
     else:
-        targets = miner.forecast(dataset.load(args.labels), week)
+        targets = miner.forecast(dataset.load(args.labels), week, args.model)
     result = miner.submit(chain, wallet, hotkey, args.netuid, week, targets, UrlStore(args.files_dir, args.url_base))
-    print(json.dumps(result))
+    print(json.dumps({**result, "model": "file" if args.forecast else args.model}))
     return 0
+
+
+def cmd_copycat(args) -> int:
+    chain = _chain(args)
+    wallet, hotkey = _wallet(args)
+    week = args.week or weeks.current_week(dt.datetime.now(dt.timezone.utc))
+    by_uid = {n.uid: n.hotkey for n in chain.metagraph(args.netuid)}
+    target = by_uid.get(args.target_uid)
+    if target is None:
+        raise SystemExit(f"no neuron with uid {args.target_uid} on subnet {args.netuid}")
+    if target == hotkey:
+        raise SystemExit("the target is this wallet's own hotkey")
+    result = adversary.copy_forecast(chain, wallet, args.netuid, week, target)
+    print(json.dumps({**result, "target_uid": args.target_uid}))
+    return 0 if result["copied"] else 1  # a run with nothing to copy shows red: the target missed its own run
 
 
 def cmd_validate(args) -> int:
@@ -110,6 +126,8 @@ def main(argv: list[str] | None = None) -> int:
 
     m = sub.add_parser("mine"); chain_args(m)
     m.add_argument("--labels", default=str(ROOT / "data" / "labels.json"))
+    m.add_argument("--model", choices=miner.MODELS, default="reference",
+                   help="reference (the shipped model) or baseline (resubmit the last published figures)")
     m.add_argument("--forecast", help="JSON {fund key: {size, yield}} from your own model")
     m.add_argument("--week")
     m.add_argument("--files-dir", required=True, help="folder that is published at --url-base")
@@ -137,6 +155,11 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--labels", default=str(ROOT / "data" / "labels.json"))
     r.add_argument("--week")
     r.set_defaults(func=cmd_verify)
+
+    c = sub.add_parser("copycat"); chain_args(c)
+    c.add_argument("--target-uid", type=int, required=True, help="the miner whose sealed forecast is copied")
+    c.add_argument("--week")
+    c.set_defaults(func=cmd_copycat)
 
     args = p.parse_args(argv)
     return args.func(args)

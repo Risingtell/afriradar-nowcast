@@ -45,6 +45,19 @@ The subnet is live on Bittensor testnet, and every role runs on a timer with no 
 - **First live score:** SEC's file for the week of 11 December reached the owner's job on 21 December.
   The validator scored the reference miner +0.035 for that week, a little better than the baseline, and
   moved its weight from the 5% probation share to 100%, as the only miner with a positive rolling score.
+- **Two adversaries we run ourselves:** from the week of 25 December, uid 4 (copycat) re-posts the
+  reference miner's sealed forecast byte for byte before each cutoff, file record and timelocked key,
+  and uid 5 (lazy) resubmits the last published figures. Both are ours, run by this repository's
+  workflow, so the defences can be checked on chain: the copycat's copy never opens under its own
+  hotkey, so it scores -1, and the lazy miner scores exactly 0.
+
+| uid | Role | Hotkey |
+|---|---|---|
+| 0 | Owner (publishes SEC's weeks) | `5CXYpg5ePiYn8puHJqU7vEyQiA8EJc8H4YM1TMsePGpBpLrw` |
+| 1 | Validator | `5CiYdPPVA73jAyVZZLMzec4Bnue7nv8zPS7L29RCwNBd5KUh` |
+| 2 | Reference miner | `5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD` |
+| 4 | Copycat (our own adversary) | `5HN1BxPvEf4qRc4KLkBjsae3Er8EeFV9w14fsx4jfwdpYJZV` |
+| 5 | Lazy miner (our own adversary) | `5CSQz7KGnPCpAnEmAkWsMfsVJStpPpVR8g5uXvPKMYZVLiTY` |
 
 `python -m nowcast status --netuid 696` shows the current state, and the validator's record is on the
 [`ops` branch](https://github.com/Risingtell/afriradar-nowcast/blob/ops/validator/state.json). Because SEC
@@ -69,15 +82,17 @@ small Cloudflare Worker ([`timer/`](timer/)).
 
 Better information wins most of the weight, copying the baseline earns nothing, and noise is paid
 nothing. A six-week run on an in-memory chain (`tests/test_loop.py`) checks the cheats end to end:
-withholding, a wrong reveal round and re-posting another miner's file score -1 every week, and a miner
-that only ever posts late never earns any weight.
+withholding, a wrong reveal round, a key posted in the clear, re-posting another miner's file record
+and replaying its sealed records byte for byte all score -1 every week, resubmitting the baseline
+scores exactly 0, and a miner that only ever posts late never earns any weight. Every attack we know
+of, its defence and the test that shows it: [docs/mechanism.md](docs/mechanism.md).
 
 ## Run it
 
 ```
 python -m venv .venv
 .venv/bin/python -m pip install -e ".[test]"        # Windows: .venv\Scripts\python
-.venv/bin/python -m pytest -q                        # 72 tests
+.venv/bin/python -m pytest -q                        # 82 tests
 .venv/bin/python -m nowcast.replay                   # the table above
 ```
 
@@ -92,8 +107,8 @@ python -m nowcast status   --netuid N
 
 To validate on testnet subnet 696, follow [docs/VALIDATOR.md](docs/VALIDATOR.md) (about ten minutes).
 
-`.github/workflows/subnet.yml` runs the owner job, a reference miner and a validator on GitHub's
-free runners once the repository variable `NETUID` and the wallet secrets are set.
+`.github/workflows/subnet.yml` runs the owner job, a reference miner, a validator and our two test
+adversaries on GitHub's free runners once the repository variable `NETUID` and the wallet secrets are set.
 
 ## Layout
 
@@ -108,6 +123,8 @@ free runners once the repository variable `NETUID` and the wallet secrets are se
 | `nowcast/live.py` | Owner job and on-chain week dating |
 | `nowcast/chain.py`, `store.py` | Bittensor SDK adapter and a hardened file fetcher |
 | `nowcast/replay.py` | The 97-week replay |
+| `nowcast/adversary.py` | The copycat we run against our own subnet |
+| `docs/mechanism.md` | Every attack we know of, its defence and its evidence |
 
 ## Hackathon disclosure
 

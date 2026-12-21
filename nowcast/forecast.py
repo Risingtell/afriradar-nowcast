@@ -15,6 +15,8 @@ MAX_BYTES = 64 * 1024
 MAX_TARGETS = 1000
 YIELD_RANGE = (-0.5, 1.0)
 SIZE_RANGE = (1.0, 1e15)     # naira; the largest fund holds about 2e12
+SIZE_DECIMALS = 2            # the file's precision: sizes to the kobo
+YIELD_DECIMALS = 6           # yields to 0.0001 percentage points
 
 
 class ForecastError(Exception):
@@ -26,9 +28,9 @@ def make(netuid: int, week: str, hotkey: str, targets: dict[str, dict]) -> bytes
     for key, value in targets.items():
         entry = {}
         if value.get("size") is not None:
-            entry["size"] = round(float(value["size"]), 2)
+            entry["size"] = round(float(value["size"]), SIZE_DECIMALS)
         if value.get("yield") is not None:
-            entry["yield"] = round(float(value["yield"]), 6)
+            entry["yield"] = round(float(value["yield"]), YIELD_DECIMALS)
         clean[key] = entry
     doc = {"format": FORMAT, "netuid": netuid, "week": week, "hotkey": hotkey, "targets": clean}
     blob = json.dumps(doc, sort_keys=True, separators=(",", ":")).encode("utf-8")

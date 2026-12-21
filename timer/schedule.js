@@ -4,6 +4,7 @@ const SLOTS = [
   { job: "validate", minute: 17 }, // every hour: weights must land inside the 5000-block activity cutoff
   { job: "mine", minute: 5, hours: [9, 13, 17], days: [4, 5] }, // Thu, Fri: before Friday's 22:59 cutoff
   { job: "publish", minute: 40, hours: [6, 10, 14], days: [1, 2, 3, 4, 5] }, // weekdays: new SEC report?
+  { job: "adversaries", minute: 35, hours: [18, 21], days: [4, 5] }, // Thu, Fri: copycat + lazy, after the miner
 ];
 
 const MINUTE = 60_000;

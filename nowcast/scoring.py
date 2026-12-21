@@ -2,7 +2,9 @@
 
 Per target, skill = (baseline error - miner error) / max(baseline error, floor), clipped to [-1, 1].
 The baseline is the last published value at the cutoff, so a miner that resubmits it scores exactly
-0 and a miner that is exactly right scores 1 (unless the baseline was also exactly right).
+0 and a miner that is exactly right scores 1 (unless the baseline was also exactly right). Forecast
+and baseline are compared at the forecast file's precision (forecast.SIZE_DECIMALS, YIELD_DECIMALS):
+a miner cannot send more digits than the file holds, so the baseline is not given more either.
 Size error is the absolute log ratio; yield error is in yield points (fractions).
 A week's score is 60% mean size skill plus 40% mean yield skill, every fund counted equally.
 A missing target, or a forecast that cannot be opened, scores -1.
@@ -11,6 +13,8 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+
+from .forecast import SIZE_DECIMALS, YIELD_DECIMALS
 
 SIZE_FLOOR = 0.005      # 0.5% as a log ratio
 YIELD_FLOOR = 0.0005    # 0.05 yield points
@@ -77,8 +81,8 @@ def score_week(
             value = -1.0
             missing += 1
         else:
-            t, b = truth[key]["size"], baseline[key]["size"]
-            value = skill(size_error(b, t), size_error(predicted, t), SIZE_FLOOR)
+            t, b = truth[key]["size"], round(baseline[key]["size"], SIZE_DECIMALS)
+            value = skill(size_error(b, t), size_error(round(predicted, SIZE_DECIMALS), t), SIZE_FLOOR)
         size_skills.append(value)
         per_target.setdefault(key, {})["size"] = value
 
@@ -89,8 +93,8 @@ def score_week(
             value = -1.0
             missing += 1
         else:
-            t, b = truth[key]["yield"], baseline[key]["yield"]
-            value = skill(yield_error(b, t), yield_error(predicted, t), YIELD_FLOOR)
+            t, b = truth[key]["yield"], round(baseline[key]["yield"], YIELD_DECIMALS)
+            value = skill(yield_error(b, t), yield_error(round(predicted, YIELD_DECIMALS), t), YIELD_FLOOR)
         yield_skills.append(value)
         per_target.setdefault(key, {})["yield"] = value
 

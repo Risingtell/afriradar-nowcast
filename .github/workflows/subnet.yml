@@ -1,7 +1,10 @@
-# Runs the testnet subnet on GitHub's free runners: the owner's SEC job, the reference miner and one
-# validator. Testnet keys only (they hold test TAO with no value); they come from repository secrets.
+# Runs the testnet subnet on GitHub's free runners: the owner's SEC job, the reference miner, one
+# validator, and two adversaries we run ourselves so the defences can be seen working on chain (a copycat
+# that re-posts the reference miner's sealed forecast, and a lazy miner that resubmits the last published
+# figures). Testnet keys only (they hold test TAO with no value); they come from repository secrets.
 #
-# Repository variable: NETUID. Secrets, per role (OWNER, MINER, VALIDATOR): <ROLE>_COLDKEY, <ROLE>_COLDKEYPUB,
+# Repository variable: NETUID. Secrets, per role (OWNER, MINER, VALIDATOR, COPYCAT, LAZY; a role without
+# secrets is skipped): <ROLE>_COLDKEY, <ROLE>_COLDKEYPUB,
 # <ROLE>_HOTKEY (the keyfile contents; COLDKEY as base64 because an encrypted keyfile is binary:
 # `base64 -w0 coldkey | gh secret set <ROLE>_COLDKEY`) and, if that coldkey is encrypted, <ROLE>_COLDKEY_PASSWORD
 # (passed as BT_WALLET_PASSWORD, which the SDK reads in plain text before anything else).
@@ -17,10 +20,11 @@ on:
     - cron: "17 * * * *"          # validator (weights must land inside the 5000-block activity cutoff)
     - cron: "5 9,13,17 * * 4,5"   # Thursday and Friday: reference miner, before Friday's 22:59 UTC cutoff
     - cron: "40 6,10,14 * * 1-5"  # weekdays: owner checks SEC for a new weekly report
+    - cron: "35 18,21 * * 4,5"    # Thursday and Friday: our two adversaries, after the reference miner's runs
   workflow_dispatch:
     inputs:
       job:
-        description: "validate, mine or publish"
+        description: "validate, mine, publish or adversaries"
         default: validate
 
 concurrency:
@@ -53,6 +57,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "name=${{ inputs.job }}" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event.schedule }}" = "5 9,13,17 * * 4,5" ]; then echo "name=mine" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event.schedule }}" = "40 6,10,14 * * 1-5" ]; then echo "name=publish" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "35 18,21 * * 4,5" ]; then echo "name=adversaries" >> "$GITHUB_OUTPUT"
           else echo "name=validate" >> "$GITHUB_OUTPUT"; fi
 
       - name: Wallets
@@ -66,10 +71,17 @@ jobs:
           VALIDATOR_COLDKEY: ${{ secrets.VALIDATOR_COLDKEY }}
           VALIDATOR_COLDKEYPUB: ${{ secrets.VALIDATOR_COLDKEYPUB }}
           VALIDATOR_HOTKEY: ${{ secrets.VALIDATOR_HOTKEY }}
+          COPYCAT_COLDKEY: ${{ secrets.COPYCAT_COLDKEY }}
+          COPYCAT_COLDKEYPUB: ${{ secrets.COPYCAT_COLDKEYPUB }}
+          COPYCAT_HOTKEY: ${{ secrets.COPYCAT_HOTKEY }}
+          LAZY_COLDKEY: ${{ secrets.LAZY_COLDKEY }}
+          LAZY_COLDKEYPUB: ${{ secrets.LAZY_COLDKEYPUB }}
+          LAZY_HOTKEY: ${{ secrets.LAZY_HOTKEY }}
         run: |
           umask 077
-          for role in owner miner validator; do
+          for role in owner miner validator copycat lazy; do
             up=$(echo "$role" | tr a-z A-Z)
+            [ -n "$(printenv "${up}_HOTKEY")" ] || { echo "no secrets for $role: skipped"; continue; }
             dir="$HOME/.bittensor/wallets/nowcast_$role"
             mkdir -p "$dir/hotkeys"
             printenv "${up}_COLDKEY" | base64 -d > "$dir/coldkey"   # encrypted keyfiles are binary; secrets must be text
@@ -102,6 +114,21 @@ jobs:
           python -m nowcast mine --netuid "${{ vars.NETUID }}" --wallet nowcast_miner \
             --files-dir ops/forecasts \
             --url-base "https://raw.githubusercontent.com/${{ github.repository }}/ops/forecasts"
+
+      - name: Lazy miner (our own adversary; resubmits the last published figures, scores exactly 0)
+        if: steps.job.outputs.name == 'adversaries'
+        env:
+          BT_WALLET_PASSWORD: ${{ secrets.LAZY_COLDKEY_PASSWORD }}
+        run: |
+          python -m nowcast mine --netuid "${{ vars.NETUID }}" --wallet nowcast_lazy --model baseline \
+            --files-dir ops/forecasts \
+            --url-base "https://raw.githubusercontent.com/${{ github.repository }}/ops/forecasts"
+
+      - name: Copycat (our own adversary; re-posts uid 2's sealed forecast, scores -1)
+        if: ${{ !cancelled() && steps.job.outputs.name == 'adversaries' }}
+        env:
+          BT_WALLET_PASSWORD: ${{ secrets.COPYCAT_COLDKEY_PASSWORD }}
+        run: python -m nowcast copycat --netuid "${{ vars.NETUID }}" --wallet nowcast_copycat --target-uid 2
 
       - name: Validate
         if: steps.job.outputs.name == 'validate'

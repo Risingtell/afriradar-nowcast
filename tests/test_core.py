@@ -111,6 +111,15 @@ class ScoringTest(unittest.TestCase):
         self.assertAlmostEqual(perfect.yield_, 0.5)
         self.assertAlmostEqual(perfect.score, 0.6 * 1.0 + 0.4 * 0.5)
 
+    def test_resubmitting_the_baseline_through_a_file_scores_exactly_zero(self):
+        # Published figures can carry more digits than a forecast file keeps. Both sides are compared at
+        # the file's precision, so a miner that resubmits them still scores exactly 0, never a hair above.
+        base = {"a": {"size": 1234567.894, "yield": 0.18123456}, "b": {"size": 200.0, "yield": 0.2000004}}
+        truth = {"a": {"size": 1234567.89, "yield": 0.1812345}, "b": {"size": 200.004, "yield": 0.2}}
+        sent = forecast.parse(forecast.make(1, "2026-12-25", "hk", base), netuid=1, week="2026-12-25", hotkey="hk")
+        self.assertNotEqual(sent["a"], base["a"])  # the file dropped digits
+        self.assertEqual(scoring.score_week(sent, base, truth).score, 0.0)
+
     def test_missing_targets_and_unopenable_files_score_minus_one(self):
         self.assertEqual(scoring.score_week(None, self.base, self.truth).score, -1.0)
         partial = scoring.score_week({"a": self.truth["a"]}, self.base, self.truth)

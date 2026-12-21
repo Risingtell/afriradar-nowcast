@@ -4,9 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from nowcast import dataset, miner, seal, store, weeks
+from nowcast import adversary, dataset, miner, seal, store, weeks
 from nowcast.chain import FakeChain
-from nowcast.validator import ArchiveLabels, Validator
+from nowcast.validator import ArchiveLabels, Validator, _revealed_key
 
 ROOT = Path(__file__).resolve().parent.parent
 FIRST_WEEK = "2026-09-04"
@@ -34,7 +34,7 @@ class WeeklyLoopTest(unittest.TestCase):
         self.state = tmp / "validator" / "state.json"
         self.cache = tmp / "validator" / "cache"
         self.uids = {h: self.chain.register(h) for h in
-                     ("honest", "insider", "withholder", "late", "wrong-round", "copycat")}
+                     ("honest", "insider", "withholder", "late", "wrong-round", "clear-key", "copycat", "replayer", "lazy")}
         self.uids["validator"] = self.chain.register("validator", validator=True, stake=1000)
 
     def tearDown(self):
@@ -58,6 +58,14 @@ class WeeklyLoopTest(unittest.TestCase):
         miner.submit(self.chain, "honest", "honest", NETUID, week, reference, self.files, now=submit_at)
         miner.submit(self.chain, "insider", "insider", NETUID, week, self.history[week], self.files, now=submit_at)
 
+        # Lazy: resubmits the last published figures.
+        miner.submit(self.chain, "lazy", "lazy", NETUID, week, miner.forecast(seen, week, "baseline"), self.files, now=submit_at)
+
+        # Replayer: copies the honest miner's sealed forecast byte for byte, its file record and its key
+        # still sealed, so the chain reveals the very same key for both.
+        copied = adversary.copy_forecast(self.chain, "replayer", NETUID, week, "honest", now=submit_at, sleep=lambda s: None)
+        self.assertTrue(copied["copied"], copied)
+
         # Withholder: commits, then clears its key before the deadline.
         miner.submit(self.chain, "withholder", "withholder", NETUID, week, reference, self.files, now=submit_at)
         self.chain.commit("withholder", NETUID, seal.key_channel(week), "")
@@ -69,6 +77,13 @@ class WeeklyLoopTest(unittest.TestCase):
         self.chain.commit("wrong-round", NETUID, seal.file_channel(week), seal.file_commitment(week, seal.cid(blob), url))
         self.chain.commit("wrong-round", NETUID, seal.key_channel(week), seal.key_commitment(week, seal.cid(blob), key),
                           reveal_round=weeks.reveal_round(week) + 1000)
+
+        # Clear key: posts its file key openly instead of timelocking it, so it could choose to reveal.
+        plaintext = miner.forecast_file.make(NETUID, week, "clear-key", reference)
+        blob, key = seal.seal(plaintext, seal.aad(NETUID, week, "clear-key"))
+        url = self.files.put(blob, seal.cid(blob))
+        self.chain.commit("clear-key", NETUID, seal.file_channel(week), seal.file_commitment(week, seal.cid(blob), url))
+        self.chain.commit("clear-key", NETUID, seal.key_channel(week), seal.key_commitment(week, seal.cid(blob), key))
 
         # Copycat: re-posts the honest miner's public file commitment. It never has the key.
         honest_file = self.chain.read_channel(NETUID, "honest", seal.file_channel(week)).data
@@ -100,7 +115,17 @@ class WeeklyLoopTest(unittest.TestCase):
             self.assertEqual(e["withholder"]["status"], "no key", week)
             self.assertEqual(e["late"]["status"], "late", week)
             self.assertEqual(e["wrong-round"]["status"], "wrong reveal round", week)
+            self.assertEqual(e["clear-key"]["status"], "no key", week)  # only a key the chain revealed counts
             self.assertEqual(e["copycat"]["status"], "no key", week)
+            self.assertEqual(e["lazy"]["status"], "ok", week)
+            # The replayer got the honest miner's key from the chain, but the file is sealed to the honest
+            # miner's hotkey, so it does not open under the replayer's.
+            cid = e["honest"]["cid"]
+            self.assertEqual(e["replayer"]["cid"], cid)
+            honest_key = _revealed_key(self.chain.read_channel(NETUID, "honest", seal.key_channel(week)).revealed, week, cid)
+            self.assertIsNotNone(honest_key)
+            self.assertEqual(_revealed_key(self.chain.read_channel(NETUID, "replayer", seal.key_channel(week)).revealed, week, cid), honest_key)
+            self.assertTrue(e["replayer"]["status"].startswith("cannot open"), (week, e["replayer"]["status"]))
             self.assertNotIn("validator", e)
 
         # Labels arrive two weeks after each cutoff, so the first four weeks are scored.
@@ -108,15 +133,16 @@ class WeeklyLoopTest(unittest.TestCase):
         self.assertEqual(scored, played[:4])
         scores = v.state["scores"]
         for week in scored:
-            for cheat in ("withholder", "wrong-round", "copycat"):
+            for cheat in ("withholder", "wrong-round", "clear-key", "copycat", "replayer"):
                 self.assertEqual(scores[cheat][week], -1.0, (cheat, week))
+            self.assertEqual(scores["lazy"][week], 0.0, week)  # exactly: resubmitting the baseline adds nothing
             self.assertNotIn("late", scores)  # never on time, so it never joined: no score and no weight
             self.assertGreater(scores["insider"][week], 0.5)
             self.assertGreater(scores["insider"][week], scores["honest"][week])
 
         weights = self.chain.weights["validator"]
         self.assertAlmostEqual(sum(weights.values()), 1.0, places=6)
-        for cheat in ("withholder", "late", "wrong-round", "copycat"):
+        for cheat in ("withholder", "late", "wrong-round", "clear-key", "copycat", "replayer", "lazy"):
             self.assertNotIn(self.uids[cheat], weights)
         self.assertGreater(weights[self.uids["insider"]], 0.5)
 
