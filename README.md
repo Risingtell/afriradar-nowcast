@@ -109,6 +109,20 @@ free runners once the repository variable `NETUID` and the wallet secrets are se
 | `nowcast/chain.py`, `store.py` | Bittensor SDK adapter and a hardened file fetcher |
 | `nowcast/replay.py` | The 97-week replay |
 
+## Hackathon disclosure
+
+- **Hackathon:** 2026 Bittensor Global Hackathon, Track 1 (Build a Subnet).
+- **Built during the hackathon (to be judged):** everything in this repository. That covers the
+  subnet design, sealed forecasts with the timelocked key the chain reveals, the miner, validator and
+  owner jobs, scoring and weights, the chain adapter, the 97-week replay, the Cloudflare timer, the
+  tests and the docs. First commit 6 December 2026; testnet subnet 696 registered 9 December 2026.
+  Not forked from a template.
+- **Prior work by the team:** [AfriRadar](https://www.afriradar.com), our existing site that tracks
+  Nigerian money market funds from SEC Nigeria's weekly reports. Two things come from it: the SEC
+  report parser in `nowcast/sec.py`, copied in with its checks unchanged so every validator reads
+  SEC's file the same way, and the weekly fund history behind the replay in `data/labels.json`,
+  which AfriRadar has collected since January 2025.
+
 ## Data and licence
 
 Targets come from SEC Nigeria's public weekly reports; each file is checked against its SHA-256.
