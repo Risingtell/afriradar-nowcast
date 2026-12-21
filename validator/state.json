@@ -466,8 +466,19 @@
    "at": 1797244836.0,
    "label32": "17589c5b8290fb8de5d6536e892eee8a",
    "sec32": "79cdb729c679ab1081a32818278afdc3"
+  },
+  "2026-12-11": {
+   "at": 1797835260.0,
+   "label32": "7ba0429ad8cfa55c7a317a1de11b07e8",
+   "sec32": "27463bbd1e7064a002304a21df3fa286"
   }
  },
- "scored": [],
- "scores": {}
+ "scored": [
+  "2026-12-11"
+ ],
+ "scores": {
+  "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD": {
+   "2026-12-11": 0.03534654465217534
+  }
+ }
 }
