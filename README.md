@@ -3,13 +3,16 @@
 A Bittensor subnet that tells Nigerian savers and fund managers where money market funds stand
 **two weeks before the regulator publishes it.**
 
-Nigeria's 52 money market funds hold about 7 trillion naira for nearly a million people. SEC Nigeria
-publishes each fund's size and yield once a week, but the file for a week arrives 10 to 12 days late.
+Nigeria's 53 money market funds hold 7.3 trillion naira in 973,572 unitholder accounts (SEC's report
+for the week of 11 December 2026). SEC Nigeria publishes each fund's size and yield once a week, but
+the file for a week arrives 10 to 12 days late.
 On this subnet, miners forecast every fund's size and week-to-date yield for the week that just
 ended. When SEC's file lands, validators score each forecast against it and pay only for skill
 above the obvious guess, which is "same as the last published week".
 
-Built for the 2026 Bittensor Global Hackathon, Track 1 (Build a Subnet).
+Built for the 2026 Bittensor Global Hackathon, Track 1 (Build a Subnet). The mechanism and every
+attack we know of: [docs/mechanism.md](docs/mechanism.md). The market and go-to-market:
+[docs/gtm.md](docs/gtm.md).
 
 ## How a week works
 
