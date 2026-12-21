@@ -480,5 +480,14 @@
   "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD": {
    "2026-12-11": 0.03534654465217534
   }
+ },
+ "weights_set": {
+  "since": 1797866245.543992,
+  "weights": {
+   "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD": {
+    "uid": 2,
+    "weight": 1.0
+   }
+  }
  }
 }
