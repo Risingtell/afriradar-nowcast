@@ -14,6 +14,10 @@ Built for the 2026 Bittensor Global Hackathon, Track 1 (Build a Subnet). The mec
 attack we know of: [docs/mechanism.md](docs/mechanism.md). The market and go-to-market:
 [docs/gtm.md](docs/gtm.md).
 
+**Live dashboard:** [risingtell.github.io/afriradar-nowcast](https://risingtell.github.io/afriradar-nowcast/)
+shows this week's nowcast, the latest scored week and every miner's status, score and weight,
+read straight from the validator's record.
+
 ## How a week works
 
 1. **Miners forecast.** Before Friday 23:59 (Lagos time) a miner writes its forecast for every fund,
@@ -35,7 +39,8 @@ attack we know of: [docs/mechanism.md](docs/mechanism.md). The market and go-to-
 
 ## Live on testnet: subnet 696
 
-The subnet is live on Bittensor testnet, and every role runs on a timer with no laptop involved:
+The subnet is live on Bittensor testnet, and every role runs on a timer with no laptop involved.
+Watch it on the [live dashboard](https://risingtell.github.io/afriradar-nowcast/).
 
 - **Owner:** has published SEC's weeks of 27 November, 4 December and 11 December 2026 as on-chain
   manifests.
@@ -128,6 +133,7 @@ adversaries on GitHub's free runners once the repository variable `NETUID` and t
 | `nowcast/replay.py` | The 97-week replay |
 | `nowcast/adversary.py` | The copycat we run against our own subnet |
 | `docs/mechanism.md` | Every attack we know of, its defence and its evidence |
+| `docs/index.html` | The live dashboard, served by GitHub Pages |
 
 ## Hackathon disclosure
 

@@ -2,7 +2,7 @@
 
 This is the mechanism as the code runs it (`nowcast/scoring.py`, `seal.py`, `validator.py`). Each attack
 row names the defence and the test or live record that shows it. The design and its reasoning are in
-the [proposal](proposal.html).
+the [proposal](https://risingtell.github.io/afriradar-nowcast/proposal.html).
 
 ## What a miner is paid for
 
