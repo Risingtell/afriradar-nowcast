@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AfriRadar Nowcast · pitch</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23060c17%22/%3E%3Ccircle cx=%228%22 cy=%228%22 r=%224%22 fill=%22%231dbf8b%22/%3E%3C/svg%3E">
+<style>
+:root{--night:#060c17;--ink:#0a1322;--ink2:#14203a;--emerald:#1dbf8b;--deep:#0b7a57;--gold:#f2b33d;--paper:#f6f4ef;--line:#e2ded5;--slate:#566275;--mist:#9aa7ba;--down:#b42318;--font:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+*{box-sizing:border-box;border-radius:0}
+html,body{margin:0;background:#1b1f27;font-family:var(--font)}
+.deck{position:relative;width:100vw;height:100vh;overflow:hidden}
+.slide{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;padding:80px 96px;display:none;flex-direction:column;overflow:hidden}
+.slide.on{display:flex}
+.dark{background:var(--night);color:#fff}
+.light{background:var(--paper);color:var(--ink)}
+.white{background:#fff;color:var(--ink)}
+.eyebrow{font-size:18px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--deep);margin:0 0 22px}
+.dark .eyebrow{color:var(--emerald)}
+h1,h2{font-weight:900;text-transform:uppercase;letter-spacing:-.025em;line-height:.92;margin:0}
+h1{font-size:150px}
+h2{font-size:64px;max-width:1350px}
+.lede{font-size:30px;line-height:1.4;max-width:1180px;margin:34px 0 0}
+.dark .lede,.dark .muted{color:var(--mist)}
+.muted{color:var(--slate)}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:20px;color:var(--slate)}
+.dark .foot{color:var(--mist)}
+.num{position:absolute;right:40px;bottom:30px;font-size:16px;color:var(--slate);font-variant-numeric:tabular-nums}
+.dark .num{color:var(--mist)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:50px}
+.dark .stats{border-color:rgba(255,255,255,.16)}
+.stat{padding:26px 26px 0 0}
+.stat b{display:block;font-size:64px;font-weight:700;line-height:1.05;letter-spacing:-.02em}
+.stat span{display:block;font-size:20px;color:var(--slate);margin-top:10px;line-height:1.35}
+.dark .stat span{color:var(--mist)}
+.cols{display:grid;gap:44px;margin-top:44px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}
+.card{border-top:3px solid var(--ink);padding-top:20px}
+.dark .card{border-color:var(--emerald)}
+.card h3{font-size:28px;margin:0 0 12px;font-weight:800}
+.card p{font-size:22px;line-height:1.45;margin:0;color:var(--slate)}
+.dark .card p{color:var(--mist)}
+table{border-collapse:collapse;width:100%;font-size:19px}
+th{font-size:14px;letter-spacing:.14em;text-transform:uppercase;text-align:left;color:var(--slate);padding:10px 12px;border-bottom:2px solid var(--ink);font-weight:700}
+.dark th{color:var(--mist);border-color:var(--emerald)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35}
+.dark td{border-color:rgba(255,255,255,.12);color:#e8ecf2}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{font-weight:700}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:40px}
+.step{position:relative;padding:22px 30px 22px 0;border-top:3px solid var(--emerald)}
+.step:not(:last-child)::after{content:"";position:absolute;right:14px;top:-12px;border-left:14px solid var(--emerald);border-top:10px solid transparent;border-bottom:10px solid transparent}
+.step em{font-style:normal;font-size:15px;letter-spacing:.24em;color:var(--emerald);font-weight:700}
+.step h3{font-size:34px;font-weight:900;text-transform:uppercase;margin:6px 0 8px;letter-spacing:-.01em}
+.step p{font-size:19px;line-height:1.4;margin:0;color:var(--mist)}
+.shot{border:1px solid var(--line);background:#fff;display:block;max-width:100%}
+.pill{display:inline-block;font-size:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border:2px solid currentColor}
+.nav{position:fixed;left:0;bottom:0;display:flex;gap:8px;padding:12px;z-index:5;opacity:.12;transition:opacity .2s}
+.nav:hover,.nav:focus-within{opacity:1}
+.nav button{font:600 15px var(--font);background:rgba(10,19,34,.85);color:#fff;border:1px solid rgba(255,255,255,.25);padding:8px 14px;cursor:pointer}
+.nav button:focus-visible{outline:2px solid var(--emerald)}
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{background:none}
+  .deck{width:auto;height:auto;overflow:visible}
+  .slide{position:relative;left:0;top:0;transform:none!important;display:flex!important;page-break-after:always;break-after:page}
+  .nav{display:none}
+}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<!-- 1 Title -->
+<section class="slide dark" aria-label="Title">
+  <p class="eyebrow">Bittensor Global Hackathon · Track 1: Build a Subnet · testnet subnet 696</p>
+  <h1>AfriRadar<br>Nowcast</h1>
+  <p class="lede">Where Nigeria's money market funds stand, about two weeks before the regulator says so. Produced by open competition, verified against SEC Nigeria's own weekly report.</p>
+  <div class="foot"><span>Oluwasogo "Israel" Ajala · AfriRadar</span><span>risingtell.github.io/afriradar-nowcast</span></div>
+</section>
+
+<!-- 2 Problem -->
+<section class="slide light" aria-label="Problem">
+  <p class="eyebrow">The problem</p>
+  <h2>The money moves every week. The official figures arrive two weeks late.</h2>
+  <div class="stats">
+    <div class="stat"><b>53</b><span>money market funds in SEC Nigeria's weekly report</span></div>
+    <div class="stat"><b>₦7.3tn</b><span>under management, about $4.9 billion at 1,500 naira to the dollar</span></div>
+    <div class="stat"><b>973,572</b><span>unitholder accounts</span></div>
+    <div class="stat"><b>10 to 12</b><span>days after a week ends before SEC publishes it</span></div>
+  </div>
+  <p class="lede muted">Fund managers tracking rivals' flows, fintech apps ranking funds for savers and treasury desks parking naira all decide on a spreadsheet that describes a week that ended almost two weeks earlier. Managers' own pages cover one manager each, and global terminals are not built for Nigerian fund-level estimates.</p>
+  <div class="foot"><span>Source: SEC Nigeria, net asset values for the week of 11 December 2026</span></div>
+</section>
+
+<!-- 3 Commodity -->
+<section class="slide white" aria-label="Commodity">
+  <p class="eyebrow">The commodity</p>
+  <h2>One sealed forecast per fund, every week</h2>
+  <div class="cols c2">
+    <div>
+      <div class="card"><h3>What a miner produces</h3><p>For every money market fund, its size in naira and its week-to-date yield for the week ending Friday, sealed on chain before Friday 23:59 Lagos time.</p></div>
+      <div class="card" style="margin-top:34px"><h3>The unit of value</h3><p>A week's nowcast of the whole money market, scored against SEC's own figures when they land. Sold as a weekly feed and per request through AfriRadar's API, paid in USDC over x402.</p></div>
+    </div>
+    <div>
+      <table>
+        <thead><tr><th>Fund, week of 18 December</th><th class="n">SEC, 4 Dec</th><th class="n">Nowcast</th><th class="n">Change</th></tr></thead>
+        <tbody>
+          <tr><td>Stanbic IBTC</td><td class="n">₦3.42tn</td><td class="n">₦3.47tn</td><td class="n">+1.6%</td></tr>
+          <tr><td>First Asset</td><td class="n">₦791.4bn</td><td class="n">₦795.0bn</td><td class="n">+0.4%</td></tr>
+          <tr><td>Guaranty Trust</td><td class="n">₦755.0bn</td><td class="n">₦774.0bn</td><td class="n">+2.5%</td></tr>
+          <tr><td>ARM</td><td class="n">₦470.4bn</td><td class="n">₦470.9bn</td><td class="n">+0.1%</td></tr>
+          <tr><td>Coronation</td><td class="n">₦181.4bn</td><td class="n">₦188.4bn</td><td class="n">+3.9%</td></tr>
+          <tr><td><b>All 53 funds</b></td><td class="n"><b>₦7.23tn</b></td><td class="n"><b>₦7.33tn</b></td><td class="n"><b>+1.4%</b></td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="font-size:18px;margin-top:14px">The reference miner's sealed forecast, opened by the chain after the cutoff. Live on the dashboard.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Market -->
+<section class="slide light" aria-label="Market">
+  <p class="eyebrow">The market</p>
+  <h2>Start with 53 funds, grow into 226 and Kenya</h2>
+  <div class="cols c3">
+    <div class="card"><h3>Reach</h3><p>SEC's weekly report covers 226 funds in 9 categories. AfriRadar already sells Kenya's quarterly fund data from the Capital Markets Authority.</p></div>
+    <div class="card"><h3>Serviceable</h3><p>About 50 managers running the 53 money market funds, fintech savings apps, and developers and AI agents buying fund data per request.</p></div>
+    <div class="card"><h3>Year one</h3><p>10 manager licences and 3 app feeds: about $11,000. Path to about $107,000 a year with 50 managers, 200 API users and 2 enterprise clients.</p></div>
+  </div>
+  <table style="margin-top:46px">
+    <thead><tr><th></th><th>AfriRadar Nowcast</th><th>SEC's weekly file</th><th>Managers' own pages</th><th>Global terminals</th></tr></thead>
+    <tbody>
+      <tr><td><b>Price</b></td><td>From ₦75,000 a month; per-request API</td><td>Free</td><td>Free</td><td>Terminal prices</td></tr>
+      <tr><td><b>Timing</b></td><td>At the Friday cutoff</td><td>10 to 12 days late</td><td>Varies</td><td>Not built for Nigerian fund-level estimates</td></tr>
+      <tr><td><b>Coverage</b></td><td>Every money market fund, one basis</td><td>Every fund, raw spreadsheet</td><td>One manager, often yields only</td><td>Broad markets</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Sources: SEC Nigeria report of 11 December 2026; prices from the subnet proposal (docs/gtm.md)</span></div>
+</section>
+
+<!-- 5 Why Bittensor -->
+<section class="slide dark" aria-label="Why Bittensor">
+  <p class="eyebrow">Why a subnet</p>
+  <h2>A checkable answer, scattered information, an uneditable record</h2>
+  <div class="cols c3">
+    <div class="card"><h3>The answer is checkable</h3><p>SEC publishes every fund's true figures on a fixed lag, so every forecast is scored objectively against the regulator's own file. That is the shape Yuma consensus needs.</p></div>
+    <div class="card"><h3>The information is scattered</h3><p>Flows show up in managers' disclosures, app rankings, daily prices and the news. A company would hire for each source; the subnet pays whoever brings the information, wherever they are.</p></div>
+    <div class="card"><h3>The record cannot be edited</h3><p>Each forecast is sealed on chain before the truth exists, so a buyer can audit every week of the track record before paying for the next one.</p></div>
+  </div>
+  <p class="lede">Cheap to join: a forecast is a small file and two on-chain records. Our reference miner runs on a free GitHub runner, with no GPU.</p>
+</section>
+
+<!-- 6 Mechanism -->
+<section class="slide dark" aria-label="Incentive mechanism" style="padding-top:64px">
+  <p class="eyebrow">Incentive mechanism</p>
+  <h2 style="font-size:54px">Sealed, revealed, scored against SEC</h2>
+  <div class="flow">
+    <div class="step"><em>01 · MINER</em><h3>Seal</h3><p>Encrypted forecast file plus its key, timelocked to the first drand round after Friday 23:59 Lagos.</p></div>
+    <div class="step"><em>02 · CHAIN</em><h3>Reveal</h3><p>The chain opens every key by itself. Nobody reads a forecast early; no miner can hold one back.</p></div>
+    <div class="step"><em>03 · OWNER</em><h3>Truth</h3><p>SEC's report lands 10 to 12 days later. Its fingerprint goes on chain; anyone can re-derive it.</p></div>
+    <div class="step"><em>04 · VALIDATOR</em><h3>Score</h3><p>Skill against SEC's last figures, 60% size and 40% yield, over 8 weeks. Linear weights; if no miner is positive, the weight is burned.</p></div>
+  </div>
+  <table style="margin-top:34px;font-size:17px">
+    <thead><tr><th>Attack</th><th>Defence</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr><td>Replay a rival's sealed records byte for byte</td><td>Each file is sealed to its miner's hotkey: the copy "cannot open", -1</td><td>Live replay test on chain, 21 Dec; uid 4 on subnet 696</td></tr>
+      <tr><td>Resubmit SEC's last figures</td><td>Skill is measured against exactly that: 0, no weight</td><td>Test; uid 5 on subnet 696</td></tr>
+      <tr><td>Withhold a bad week, or reveal late</td><td>No miner reveal step; a missing or late forecast scores -1</td><td>Replay: withholder -0.024 a week, a tenth of the weight</td></tr>
+      <tr><td>Sybil shotgun around the baseline</td><td>Noise loses on average; each hotkey pays a burn, half locked</td><td>Replay: five sybils -0.375 to -0.401, 0 weight</td></tr>
+      <tr><td>Fake the ground truth</td><td>Validators score a week only when the on-chain fingerprint matches</td><td>Tests; anyone runs <code>nowcast verify</code></td></tr>
+    </tbody>
+  </table>
+  <div class="foot" style="margin-top:18px"><span>14 attacks, each with its defence and evidence: docs/mechanism.md</span></div>
+</section>
+
+<!-- 7 Economics -->
+<section class="slide white" aria-label="Economics and sustainability">
+  <p class="eyebrow">Economics and sustainability</p>
+  <h2>Emissions follow skill; revenue buys alpha</h2>
+  <div class="cols c2">
+    <div>
+      <div class="card"><h3>Emissions</h3><p>Miners with a positive 8-week score share the miner weight in proportion to it. New miners with complete forecasts share at most 5% until their first week is scored. When no miner beats SEC's last figures, the weight goes to the owner hotkey and is burned.</p></div>
+      <div class="card" style="margin-top:30px"><h3>Revenue beyond emissions</h3><p>AfriRadar sells the nowcast as licences, feeds and a per-request API. Part of net revenue buys the subnet's alpha on the open market, so miners earn from real customers.</p></div>
+    </div>
+    <div>
+      <div class="card"><h3>Information pays</h3><p>In the 97-week replay on real SEC data, a miner with better information took 82.5% of the weight; the open reference model took 5.1%; noise, stale data and sybils took nothing.</p></div>
+      <div class="card" style="margin-top:30px"><h3>Cost to serve</h3><p>SEC's data is free. The testnet subnet runs on free GitHub runners and Cloudflare's free tier; on mainnet we expect under $1,000 a year, covered by one or two manager licences.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Traction -->
+<section class="slide light" aria-label="Traction and demo" style="padding-top:64px">
+  <p class="eyebrow">Traction · live on testnet subnet 696</p>
+  <h2 style="font-size:54px">First live week scored: +0.035</h2>
+  <div class="cols c2" style="gap:48px;margin-top:30px">
+    <div>
+      <img class="shot" src="pitch/score-chart.png" alt="Size error by fund for the week of 11 December: the nowcast was closer to SEC's true size than SEC's last figure for 35 of 52 funds." style="width:100%">
+      <p class="muted" style="font-size:18px;margin:12px 0 0">Week of 11 December: the nowcast beat SEC's last figures for 35 of 52 funds. From the live dashboard.</p>
+    </div>
+    <div>
+      <table style="font-size:18px">
+        <thead><tr><th>uid</th><th>Role</th><th class="n">Incentive</th><th class="n">Dividends</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Owner, publishes SEC's weeks</td><td class="n">0</td><td class="n">0</td></tr>
+          <tr><td>1</td><td>Validator, every hour</td><td class="n">0</td><td class="n">1.000</td></tr>
+          <tr><td>2</td><td>Reference miner</td><td class="n">1.000</td><td class="n">0</td></tr>
+          <tr><td>4</td><td>Copycat, our adversary</td><td class="n">0</td><td class="n">0</td></tr>
+          <tr><td>5</td><td>Lazy miner, our adversary</td><td class="n">0</td><td class="n">0</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="font-size:17px;margin:10px 0 24px">Read from the chain on 22 December 2026, block 8,715,601.</p>
+      <div class="card"><h3>Cheaters, on chain</h3><p>From the week of 25 December, uid 4 replays the reference miner's sealed records and uid 5 resubmits SEC's last figures. Expected: -1 and exactly 0, scored when SEC publishes that week.</p></div>
+      <p class="muted" style="font-size:19px;margin-top:22px">Every role runs on a timer, no laptop involved. 84 tests.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 GTM and roadmap -->
+<section class="slide white" aria-label="Go-to-market and roadmap" style="padding-top:64px">
+  <p class="eyebrow">Go-to-market and roadmap</p>
+  <h2 style="font-size:54px">Pilot in Q1, paid launch, then mainnet</h2>
+  <div class="cols c3" style="margin-top:32px;gap:36px">
+    <div class="card"><h3>First customers</h3><p>Fund managers at ₦75,000 a month, fintech app feeds at ₦2.5 million a year, API users at about $20 a month.</p></div>
+    <div class="card"><h3>Channels</h3><p>A free 8-week pilot, AfriRadar's site and weekly yields email, the <code>afriradar</code> npm package, and a public scorecard each week.</p></div>
+    <div class="card"><h3>The ask</h3><p>Bitstarter incubation toward mainnet: registration was 364 TAO on 21 December 2026, about $61,000 at the chain's price feed.</p></div>
+  </div>
+  <table style="margin-top:34px;font-size:18px">
+    <thead><tr><th style="width:26%">When</th><th>Milestone</th></tr></thead>
+    <tbody>
+      <tr><td><b>January 2027</b></td><td>Hackathon submission; subnet 696 live with an owner, a validator, a reference miner and two test adversaries</td></tr>
+      <tr><td><b>January to March</b></td><td>Free pilot with fund managers and fintech apps; nowcast page on www.afriradar.com; outside validators on testnet</td></tr>
+      <tr><td><b>April to June</b></td><td>Legal review; paid launch; more SEC fund categories; owner key to a multisig; security review; mainnet registration</td></tr>
+      <tr><td><b>July to September</b></td><td>Paying customers; revenue buys alpha; a quarterly nowcast for Kenya</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 10 Team -->
+<section class="slide dark" aria-label="Team">
+  <p class="eyebrow">Team</p>
+  <h2>Oluwasogo "Israel" Ajala</h2>
+  <div class="cols c2" style="margin-top:46px">
+    <div class="card"><h3>Why us</h3><p>Founder of Rising Technology in Kano and of AfriRadar (www.afriradar.com), which already sells Nigerian and Kenyan fund data per request, paid in USDC over x402. MBA in ICT, Dangote Business School; BSc Business Administration, Bayero University Kano. Hands-on IT since 2011. Built this subnet end to end: mechanism, validator, miners and operations.</p></div>
+    <div class="card"><h3>Contact and links</h3><p>X: @ajalaoluwasogo<br>Telegram: @risingtell<br>GitHub: github.com/Risingtell/afriradar-nowcast<br>Dashboard: risingtell.github.io/afriradar-nowcast</p></div>
+  </div>
+  <div class="foot"><span>AfriRadar Nowcast · Bittensor testnet subnet 696</span><span>Thank you</span></div>
+</section>
+
+</main>
+<nav class="nav" aria-label="Slides">
+  <button type="button" id="prev">Previous</button>
+  <button type="button" id="count" aria-live="polite">1 / 10</button>
+  <button type="button" id="next">Next</button>
+</nav>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll(".slide")];
+  slides.forEach((s, i) => { const n = document.createElement("span"); n.className = "num"; n.textContent = (i + 1) + " / " + slides.length; s.append(n); });
+  let at = Math.min(slides.length - 1, Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  function fit() {
+    const k = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    slides.forEach((s) => { s.style.transform = "translate(-50%, -50%) scale(" + k + ")"; });
+  }
+  function show(i) {
+    at = Math.min(slides.length - 1, Math.max(0, i));
+    slides.forEach((s, j) => s.classList.toggle("on", j === at));
+    document.getElementById("count").textContent = (at + 1) + " / " + slides.length;
+    history.replaceState(null, "", "#" + (at + 1));
+  }
+  document.getElementById("prev").addEventListener("click", () => show(at - 1));
+  document.getElementById("next").addEventListener("click", () => show(at + 1));
+  document.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(at + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(at - 1); }
+    if (e.key === "Home") show(0);
+    if (e.key === "End") show(slides.length - 1);
+  });
+  window.addEventListener("resize", fit);
+  fit(); show(at);
+})();
+</script>
+</body>
+</html>
