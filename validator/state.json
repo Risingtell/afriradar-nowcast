@@ -451,7 +451,15 @@
     "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreihyxdgut3kuavdhtswcullo346ialcylqzvuuabibz5cff4b74yga"
    }
   },
-  "2026-12-25": {}
+  "2026-12-25": {
+   "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD": {
+    "block": 8729910,
+    "cid": "bafkreib4snbuwohnk77akkhakmjvbw5p3lljqnej3bgh7puamqvvpzygru",
+    "reveal_round": 35145393,
+    "status": "pending",
+    "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreib4snbuwohnk77akkhakmjvbw5p3lljqnej3bgh7puamqvvpzygru"
+   }
+  }
  },
  "first": {
   "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD": "2026-12-11"
