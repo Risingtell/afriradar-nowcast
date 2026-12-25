@@ -453,11 +453,11 @@
   },
   "2026-12-25": {
    "5CSQz7KGnPCpAnEmAkWsMfsVJStpPpVR8g5uXvPKMYZVLiTY": {
-    "block": 8734145,
-    "cid": "bafkreifmcufcqs2fdubv5cxmvwia4iixcpqcem6hfhlw5v6yveuags2tf4",
+    "block": 8739959,
+    "cid": "bafkreian2exipqyvgw6cqiw46qnfjgc4swjtsp7tpibm7m237g2vmihure",
     "reveal_round": 35145393,
     "status": "pending",
-    "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreifmcufcqs2fdubv5cxmvwia4iixcpqcem6hfhlw5v6yveuags2tf4"
+    "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreian2exipqyvgw6cqiw46qnfjgc4swjtsp7tpibm7m237g2vmihure"
    },
    "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD": {
     "block": 8739509,
@@ -467,11 +467,11 @@
     "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreiexscytnte4gyse2tib2abzvb2e5bcp6bjauvc4zl3fmytti4jfli"
    },
    "5HN1BxPvEf4qRc4KLkBjsae3Er8EeFV9w14fsx4jfwdpYJZV": {
-    "block": 8734151,
-    "cid": "bafkreigm5kfp4rw5nuxwflxpbw3l3hgpwd4hlfsez3tizhqivu3hwr275q",
+    "block": 8739965,
+    "cid": "bafkreiexscytnte4gyse2tib2abzvb2e5bcp6bjauvc4zl3fmytti4jfli",
     "reveal_round": 35145393,
     "status": "pending",
-    "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreigm5kfp4rw5nuxwflxpbw3l3hgpwd4hlfsez3tizhqivu3hwr275q"
+    "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreiexscytnte4gyse2tib2abzvb2e5bcp6bjauvc4zl3fmytti4jfli"
    }
   }
  },
