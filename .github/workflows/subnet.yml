@@ -12,6 +12,8 @@
 # State (validator record, sealed forecast files) lives on the `ops` branch; new SEC weeks are
 # committed to the default branch.
 name: subnet
+# A timer run is named "subnet <job>", so a late backup run can tell whether its slot already ran.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('subnet {0}', inputs.job) || 'subnet' }}
 
 on:
   schedule:
@@ -33,6 +35,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read    # a backup run reads the timer's recent runs (nowcast/backup.py)
 
 jobs:
   run:
@@ -53,12 +56,24 @@ jobs:
 
       - name: Which job
         id: job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHEDULE: ${{ github.event.schedule }}
+          JOB_INPUT: ${{ inputs.job }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "name=${{ inputs.job }}" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "5 9,13,17 * * 4,5" ]; then echo "name=mine" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "40 6,10,14 * * 1-5" ]; then echo "name=publish" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "35 18,21 * * 4,5" ]; then echo "name=adversaries" >> "$GITHUB_OUTPUT"
-          else echo "name=validate" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then name="$JOB_INPUT"
+          elif [ "$SCHEDULE" = "5 9,13,17 * * 4,5" ]; then name=mine
+          elif [ "$SCHEDULE" = "40 6,10,14 * * 1-5" ]; then name=publish
+          elif [ "$SCHEDULE" = "35 18,21 * * 4,5" ]; then name=adversaries
+          else name=validate; fi
+          # GitHub's cron is only a backup for timer/ and can run hours late, after the job it backs up.
+          # It stands down when the timer already started this job for this slot (nowcast/backup.py).
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            verdict=$(gh run list --repo "${{ github.repository }}" --workflow subnet.yml --event workflow_dispatch \
+              --limit 50 --json createdAt,displayTitle,conclusion 2>/dev/null | python -m nowcast.backup --cron "$SCHEDULE" --job "$name" || echo run)
+            if [ "$verdict" = "skip" ]; then echo "The timer already ran this $name slot; this late backup stands down."; name=skip; fi
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
 
       - name: Wallets
         env:
@@ -139,7 +154,7 @@ jobs:
             --state ops/validator/state.json --cache ops/validator/files
 
       - name: Save ops state
-        if: always() && steps.job.outputs.name != 'publish'
+        if: always() && steps.job.outputs.name != 'publish' && steps.job.outputs.name != 'skip'
         run: |
           cd ops
           git init -q -b ops 2>/dev/null || true

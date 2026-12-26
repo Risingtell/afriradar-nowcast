@@ -100,7 +100,7 @@ of, its defence and the test that shows it: [docs/mechanism.md](docs/mechanism.m
 ```
 python -m venv .venv
 .venv/bin/python -m pip install -e ".[test]"        # Windows: .venv\Scripts\python
-.venv/bin/python -m pytest -q                        # 84 tests
+.venv/bin/python -m pytest -q                        # 92 tests
 .venv/bin/python -m nowcast.replay                   # the table above
 ```
 
@@ -132,6 +132,7 @@ adversaries on GitHub's free runners once the repository variable `NETUID` and t
 | `nowcast/chain.py`, `store.py` | Bittensor SDK adapter and a hardened file fetcher |
 | `nowcast/replay.py` | The 97-week replay |
 | `nowcast/adversary.py` | The copycat we run against our own subnet |
+| `nowcast/backup.py` | Lets a late GitHub backup run stand down when the timer already ran its slot |
 | `docs/mechanism.md` | Every attack we know of, its defence and its evidence |
 | `docs/index.html` | The live dashboard, served by GitHub Pages |
 
