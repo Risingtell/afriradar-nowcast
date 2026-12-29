@@ -827,5 +827,12 @@
   "fetched_at": "2026-12-21T06:40:53+00:00",
   "status": "ok",
   "as_of": "2026-12-11"
+ },
+ {
+  "url": "https://sec.gov.ng/documents/1552/Net_Asset_Value_and_Unit_Price_as_at_18th_December_2026.XLSX",
+  "sha256": "e6db933950da4659f0f60893b3417525c858ee139afd408f2cd782086f163a26",
+  "fetched_at": "2026-12-29T06:40:39+00:00",
+  "status": "ok",
+  "as_of": "2026-12-18"
  }
 ]
