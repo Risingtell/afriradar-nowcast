@@ -913,6 +913,13 @@
     "reveal_round": 35346993,
     "status": "pending",
     "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreibuzklxyhibnpbd6tikhycgwy4nfuvkxk3cp3vfgrwfa7atxozwuu"
+   },
+   "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD": {
+    "block": 8780304,
+    "cid": "bafkreigioienk5mdbhlcailybeifakdhn6gupslyoljpcfw24qsmhr55ge",
+    "reveal_round": 35346993,
+    "status": "pending",
+    "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreigioienk5mdbhlcailybeifakdhn6gupslyoljpcfw24qsmhr55ge"
    }
   }
  },
