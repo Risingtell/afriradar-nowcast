@@ -1,12 +1,14 @@
 {
  "complete": {
   "5CSQz7KGnPCpAnEmAkWsMfsVJStpPpVR8g5uXvPKMYZVLiTY": [
-   "2026-12-25"
+   "2026-12-25",
+   "2027-01-01"
   ],
   "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD": [
    "2026-12-11",
    "2026-12-18",
-   "2026-12-25"
+   "2026-12-25",
+   "2027-01-01"
   ]
  },
  "entries": {
@@ -910,25 +912,462 @@
    "5CSQz7KGnPCpAnEmAkWsMfsVJStpPpVR8g5uXvPKMYZVLiTY": {
     "block": 8791254,
     "cid": "bafkreihany34ecz72rsoqwpli5a7pc2opspbi6r3sjzhfm4w6hsozransu",
+    "forecast": {
+     "money-market/afrinvest-plutus-fund": {
+      "size": 6760952588.22,
+      "yield": 0.1555
+     },
+     "money-market/aiico-money-market-fund": {
+      "size": 51792473078.09,
+      "yield": 0.1746
+     },
+     "money-market/alpha10-money-market-fund": {
+      "size": 4498818256.1,
+      "yield": 0.19125
+     },
+     "money-market/anchoria-money-market-fund": {
+      "size": 6198995682.17,
+      "yield": 0.2002
+     },
+     "money-market/apel-wealth-money-market-fund": {
+      "size": 2250210096.89,
+      "yield": 0.18661
+     },
+     "money-market/arm-money-market-fund": {
+      "size": 469413253462.57,
+      "yield": 0.1643
+     },
+     "money-market/ava-gam-money-market-fund": {
+      "size": 3546124679.86,
+      "yield": 0.17
+     },
+     "money-market/axa-mansard-money-market-fund": {
+      "size": 197820951605.54,
+      "yield": 0.168334
+     },
+     "money-market/berkshire-money-market-fund": {
+      "size": 732703313.29,
+      "yield": 0.1731
+     },
+     "money-market/cardinalstone-money-market-fund": {
+      "size": 47471016002.36,
+      "yield": 0.1961
+     },
+     "money-market/chapel-hill-denham-money-market-fund": {
+      "size": 51619798516.58,
+      "yield": 0.1893
+     },
+     "money-market/comercio-partners-money-market-fund": {
+      "size": 3986412496.66,
+      "yield": 0.195
+     },
+     "money-market/coral-money-market-fund": {
+      "size": 126219915759.73,
+      "yield": 0.201454
+     },
+     "money-market/cordros-money-market-fund": {
+      "size": 48049523654.08,
+      "yield": 0.1667
+     },
+     "money-market/coremars-money-market-fund": {
+      "size": 157779548.85,
+      "yield": 0.180971
+     },
+     "money-market/coronation-money-market-fund": {
+      "size": 188117016048.7,
+      "yield": 0.2109
+     },
+     "money-market/custodian-money-market-fund": {
+      "size": 2153089268.41,
+      "yield": 0.1958
+     },
+     "money-market/dlm-money-market-fund": {
+      "size": 6292283113.52,
+      "yield": 0.205061
+     },
+     "money-market/edc-money-market-fund-class-a": {
+      "size": 86942762823.46,
+      "yield": 0.1597
+     },
+     "money-market/edc-money-market-fund-class-b": {
+      "size": 9098913384.18,
+      "yield": 0.1609
+     },
+     "money-market/emerging-africa-money-market-fund": {
+      "size": 9985400875.11,
+      "yield": 0.1832
+     },
+     "money-market/fcmbam-money-market-fund": {
+      "size": 90018844124.13,
+      "yield": 0.1711
+     },
+     "money-market/first-ally-money-market-fund": {
+      "size": 20445870171.95,
+      "yield": 0.2066
+     },
+     "money-market/first-asset-money-market-fund": {
+      "size": 800297470205.32,
+      "yield": 0.1672
+     },
+     "money-market/fsl-money-market-fund": {
+      "size": 7151657916.43,
+      "yield": 0.1684
+     },
+     "money-market/fundvine-money-market-fund": {
+      "size": 66716211.0,
+      "yield": 0.105
+     },
+     "money-market/gdl-money-market-fund": {
+      "size": 2514489227.74,
+      "yield": 0.1634
+     },
+     "money-market/greenwich-plus-money-market-fund": {
+      "size": 16272948168.91,
+      "yield": 0.192
+     },
+     "money-market/gti-money-market-fund": {
+      "size": 205136140.48,
+      "yield": 0.1664
+     },
+     "money-market/guaranty-trust-investment-fund-724": {
+      "size": 10311800748.1,
+      "yield": 0.15
+     },
+     "money-market/guaranty-trust-money-market-fund": {
+      "size": 765668227596.94,
+      "yield": 0.169837
+     },
+     "money-market/mango-naira-money-market-fund": {
+      "size": 8240143821.59,
+      "yield": 0.1695
+     },
+     "money-market/meristem-money-market-fund": {
+      "size": 130058502583.91,
+      "yield": 0.1928
+     },
+     "money-market/myrtle-nest-money-market-fund": {
+      "size": 1323509779.75,
+      "yield": 0.190355
+     },
+     "money-market/norrenberger-money-market-fund": {
+      "size": 55614834799.0,
+      "yield": 0.1808
+     },
+     "money-market/nova-prime-money-market-fund": {
+      "size": 345010853.29,
+      "yield": 0.1575
+     },
+     "money-market/pacam-money-market-fund": {
+      "size": 4254318853.29,
+      "yield": 0.1702
+     },
+     "money-market/page-money-market-fund": {
+      "size": 2891978304.0,
+      "yield": 0.2071
+     },
+     "money-market/parthian-money-market-fund": {
+      "size": 4352218476.16,
+      "yield": 0.1807
+     },
+     "money-market/radix-money-market-fund": {
+      "size": 2546659464.42,
+      "yield": 0.1836
+     },
+     "money-market/rmbn-money-market-fund": {
+      "size": 33030616862.44,
+      "yield": 0.1741
+     },
+     "money-market/rt-briscoe-savings-and-investment-fund": {
+      "size": 741701500.0,
+      "yield": 0.202331
+     },
+     "money-market/samtl-money-market-fund": {
+      "size": 2941138955.41,
+      "yield": 0.1664
+     },
+     "money-market/scm-capital-money-market-fund": {
+      "size": 4833200872.9,
+      "yield": 0.1812
+     },
+     "money-market/stanbic-ibtc-money-market-fund": {
+      "size": 3488990055122.24,
+      "yield": 0.170489
+     },
+     "money-market/sterlingfi-money-market-fund": {
+      "size": 1013329267.12,
+      "yield": 0.1775
+     },
+     "money-market/stl-money-market-fund": {
+      "size": 25432756420.05,
+      "yield": 0.186393
+     },
+     "money-market/trustbanc-money-market-fund": {
+      "size": 24255489074.0,
+      "yield": 0.201682
+     },
+     "money-market/united-capital-money-market-fund": {
+      "size": 284505087848.65,
+      "yield": 0.1795
+     },
+     "money-market/valualliance-money-market-fund": {
+      "size": 3472922368.62,
+      "yield": 0.171431
+     },
+     "money-market/vetiva-money-market-fund": {
+      "size": 12267583465.57,
+      "yield": 0.179
+     },
+     "money-market/vnl-money-market-fund": {
+      "size": 1216487827.28,
+      "yield": 0.1912
+     },
+     "money-market/zedcrest-money-market-fund": {
+      "size": 29482235143.79,
+      "yield": 0.2008
+     },
+     "money-market/zenith-money-market-fund": {
+      "size": 181734889377.28,
+      "yield": 0.1587
+     }
+    },
     "reveal_round": 35346993,
-    "status": "pending",
+    "status": "ok",
     "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreihany34ecz72rsoqwpli5a7pc2opspbi6r3sjzhfm4w6hsozransu"
    },
    "5ERyTuPJsQ9g3oxmCNYKicFZ6WvdAgqXkTkxNwG2vY1eKxTD": {
     "block": 8789902,
     "cid": "bafkreifxxgm7ioavmdrh5udtcwfq7lafbnzlmhqznyeh44jxxi3pstnbpa",
+    "forecast": {
+     "money-market/afrinvest-plutus-fund": {
+      "size": 6859651827.87,
+      "yield": 0.1555
+     },
+     "money-market/aiico-money-market-fund": {
+      "size": 52634832829.02,
+      "yield": 0.1746
+     },
+     "money-market/alpha10-money-market-fund": {
+      "size": 4646675174.49,
+      "yield": 0.19125
+     },
+     "money-market/anchoria-money-market-fund": {
+      "size": 6227057246.66,
+      "yield": 0.2002
+     },
+     "money-market/apel-wealth-money-market-fund": {
+      "size": 2287490285.47,
+      "yield": 0.18661
+     },
+     "money-market/arm-money-market-fund": {
+      "size": 469551812007.14,
+      "yield": 0.1643
+     },
+     "money-market/ava-gam-money-market-fund": {
+      "size": 3632335502.88,
+      "yield": 0.17
+     },
+     "money-market/axa-mansard-money-market-fund": {
+      "size": 202338578021.14,
+      "yield": 0.168334
+     },
+     "money-market/berkshire-money-market-fund": {
+      "size": 791204107.16,
+      "yield": 0.1731
+     },
+     "money-market/cardinalstone-money-market-fund": {
+      "size": 47606765108.86,
+      "yield": 0.1961
+     },
+     "money-market/chapel-hill-denham-money-market-fund": {
+      "size": 52501952319.59,
+      "yield": 0.1893
+     },
+     "money-market/comercio-partners-money-market-fund": {
+      "size": 4081306044.91,
+      "yield": 0.195
+     },
+     "money-market/coral-money-market-fund": {
+      "size": 127406332072.43,
+      "yield": 0.201454
+     },
+     "money-market/cordros-money-market-fund": {
+      "size": 48534429833.29,
+      "yield": 0.1667
+     },
+     "money-market/coremars-money-market-fund": {
+      "size": 170257855.67,
+      "yield": 0.180971
+     },
+     "money-market/coronation-money-market-fund": {
+      "size": 195401668198.09,
+      "yield": 0.2109
+     },
+     "money-market/custodian-money-market-fund": {
+      "size": 2474240386.77,
+      "yield": 0.1958
+     },
+     "money-market/dlm-money-market-fund": {
+      "size": 6714239932.04,
+      "yield": 0.205061
+     },
+     "money-market/edc-money-market-fund-class-a": {
+      "size": 88011395562.95,
+      "yield": 0.1597
+     },
+     "money-market/edc-money-market-fund-class-b": {
+      "size": 9180232296.51,
+      "yield": 0.1609
+     },
+     "money-market/emerging-africa-money-market-fund": {
+      "size": 9886357843.09,
+      "yield": 0.1832
+     },
+     "money-market/fcmbam-money-market-fund": {
+      "size": 92657173262.38,
+      "yield": 0.1711
+     },
+     "money-market/first-ally-money-market-fund": {
+      "size": 21545242276.68,
+      "yield": 0.2066
+     },
+     "money-market/first-asset-money-market-fund": {
+      "size": 804370242579.33,
+      "yield": 0.1672
+     },
+     "money-market/fsl-money-market-fund": {
+      "size": 7311553365.87,
+      "yield": 0.1684
+     },
+     "money-market/fundvine-money-market-fund": {
+      "size": 66770511.44,
+      "yield": 0.105
+     },
+     "money-market/gdl-money-market-fund": {
+      "size": 2525935051.91,
+      "yield": 0.1634
+     },
+     "money-market/greenwich-plus-money-market-fund": {
+      "size": 16094197320.96,
+      "yield": 0.192
+     },
+     "money-market/gti-money-market-fund": {
+      "size": 208116064.24,
+      "yield": 0.1664
+     },
+     "money-market/guaranty-trust-investment-fund-724": {
+      "size": 10608366219.89,
+      "yield": 0.15
+     },
+     "money-market/guaranty-trust-money-market-fund": {
+      "size": 784986065710.96,
+      "yield": 0.169837
+     },
+     "money-market/mango-naira-money-market-fund": {
+      "size": 8435762522.5,
+      "yield": 0.1695
+     },
+     "money-market/meristem-money-market-fund": {
+      "size": 127536179334.72,
+      "yield": 0.1928
+     },
+     "money-market/myrtle-nest-money-market-fund": {
+      "size": 1387341809.06,
+      "yield": 0.190355
+     },
+     "money-market/norrenberger-money-market-fund": {
+      "size": 56670868505.14,
+      "yield": 0.1808
+     },
+     "money-market/nova-prime-money-market-fund": {
+      "size": 348416616.03,
+      "yield": 0.1575
+     },
+     "money-market/pacam-money-market-fund": {
+      "size": 4306337927.78,
+      "yield": 0.1702
+     },
+     "money-market/page-money-market-fund": {
+      "size": 2958245925.25,
+      "yield": 0.2071
+     },
+     "money-market/parthian-money-market-fund": {
+      "size": 4586233199.12,
+      "yield": 0.1807
+     },
+     "money-market/radix-money-market-fund": {
+      "size": 2566598753.08,
+      "yield": 0.1836
+     },
+     "money-market/rmbn-money-market-fund": {
+      "size": 34001528463.79,
+      "yield": 0.1741
+     },
+     "money-market/rt-briscoe-savings-and-investment-fund": {
+      "size": 740923910.35,
+      "yield": 0.202331
+     },
+     "money-market/samtl-money-market-fund": {
+      "size": 3174745207.04,
+      "yield": 0.1664
+     },
+     "money-market/scm-capital-money-market-fund": {
+      "size": 5065984996.21,
+      "yield": 0.1812
+     },
+     "money-market/stanbic-ibtc-money-market-fund": {
+      "size": 3559466710746.18,
+      "yield": 0.170489
+     },
+     "money-market/sterlingfi-money-market-fund": {
+      "size": 1013329267.12,
+      "yield": 0.1775
+     },
+     "money-market/stl-money-market-fund": {
+      "size": 26073900236.94,
+      "yield": 0.186393
+     },
+     "money-market/trustbanc-money-market-fund": {
+      "size": 24496907133.01,
+      "yield": 0.201682
+     },
+     "money-market/united-capital-money-market-fund": {
+      "size": 285848204474.28,
+      "yield": 0.1795
+     },
+     "money-market/valualliance-money-market-fund": {
+      "size": 3492878354.18,
+      "yield": 0.171431
+     },
+     "money-market/vetiva-money-market-fund": {
+      "size": 12253155516.38,
+      "yield": 0.179
+     },
+     "money-market/vnl-money-market-fund": {
+      "size": 1567063705.57,
+      "yield": 0.1912
+     },
+     "money-market/zedcrest-money-market-fund": {
+      "size": 31240668977.47,
+      "yield": 0.2008
+     },
+     "money-market/zenith-money-market-fund": {
+      "size": 183437522620.7,
+      "yield": 0.1587
+     }
+    },
     "reveal_round": 35346993,
-    "status": "pending",
+    "status": "ok",
     "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreifxxgm7ioavmdrh5udtcwfq7lafbnzlmhqznyeh44jxxi3pstnbpa"
    },
    "5HN1BxPvEf4qRc4KLkBjsae3Er8EeFV9w14fsx4jfwdpYJZV": {
     "block": 8790359,
     "cid": "bafkreifxxgm7ioavmdrh5udtcwfq7lafbnzlmhqznyeh44jxxi3pstnbpa",
     "reveal_round": 35346993,
-    "status": "pending",
+    "status": "cannot open: file does not open with the revealed key for this subnet, week and hotkey",
     "url": "https://raw.githubusercontent.com/Risingtell/afriradar-nowcast/ops/forecasts/bafkreifxxgm7ioavmdrh5udtcwfq7lafbnzlmhqznyeh44jxxi3pstnbpa"
    }
-  }
+  },
+  "2027-01-08": {}
  },
  "first": {
   "5CSQz7KGnPCpAnEmAkWsMfsVJStpPpVR8g5uXvPKMYZVLiTY": "2026-12-25",
